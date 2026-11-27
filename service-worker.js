@@ -4,8 +4,8 @@ const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const SHELL = [
   './',
   './index.html',
-  './styles.css?v=1.0.5',
-  './app.js?v=1.0.5',
+  './styles.css?v=1.0.6',
+  './app.js?v=1.0.6',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',

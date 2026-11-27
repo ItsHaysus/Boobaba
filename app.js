@@ -1,6 +1,15 @@
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
 
+  const app = document.querySelector('.app');
+  const minimumWidth = 640;
+  const minimumHeight = 360;
+  new ResizeObserver(([{ contentRect: { width, height } }]) => {
+    app.style.width = `${Math.max(minimumWidth, Math.min(width, 900))}px`;
+    app.style.height = `${Math.max(minimumHeight, Math.min(height, 580))}px`;
+    app.style.setProperty('--app-scale', Math.min(1, width / minimumWidth, height / minimumHeight));
+  }).observe(document.body);
+
   const homeScreen = document.querySelector('#home-screen');
   const gameScreen = document.querySelector('#game-screen');
   const goControls = document.querySelector('#go-controls');
@@ -100,7 +109,6 @@
     gameTitle.textContent = isBuild ? 'Build a track' : 'Tap to go!';
     setMoving(false);
     train.classList.remove('returning');
-    window.scrollTo(0, 0);
   }
 
   function clearTrack() {

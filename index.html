@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#e9f7ff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131f2e" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A gentle little train game for curious toddlers.">
-  <meta name="pwa-version" content="1.0.5">
+  <meta name="pwa-version" content="1.0.6">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Boo-baba!">
@@ -16,18 +16,15 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=1.0.5">
+  <link rel="stylesheet" href="./styles.css?v=1.0.6">
   <script>
-    if (navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+    const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+    if (localPreview || navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
       document.documentElement.classList.add('installed');
     }
   </script>
 </head>
 <body>
-  <section class="rotate-screen" aria-labelledby="rotate-title">
-    <h1 id="rotate-title">Turn your screen sideways</h1>
-    <p>Boo-baba! plays in landscape.</p>
-  </section>
   <div class="app">
     <header class="topbar">
       <a class="brand" href="./" aria-label="Boo-baba! home">
@@ -41,12 +38,12 @@
 
     <aside class="install-guide" aria-labelledby="install-title">
       <h1 id="install-title">Install Boo-baba! to play</h1>
-      <ul>
-        <li><strong>iPhone or iPad:</strong> In Safari, tap <strong>Share → Add to Home Screen</strong>. If offered, turn on <strong>Open as Web App</strong>, then tap <strong>Add</strong>.</li>
-        <li><strong>Android:</strong> In Chrome, open the menu and choose <strong>Install</strong> or <strong>Add to Home screen → Install</strong>.</li>
-        <li><strong>Computer:</strong> In Chrome or Edge, use the install option in the address bar or browser menu. In Safari on Mac, choose <strong>File → Add to Dock</strong>.</li>
-      </ul>
-      <p>Then open Boo-baba! from your Home Screen or app launcher.</p>
+      <p>Open this page in Safari on your iPhone or iPad.</p>
+      <ol>
+        <li>Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</li>
+        <li>Turn on <strong>Open as Web App</strong> if it appears. Tap <strong>Add</strong>.</li>
+        <li>Tap <strong>Boo-baba!</strong> on your Home Screen to play.</li>
+      </ol>
     </aside>
 
     <main class="installed-only">
@@ -130,7 +127,7 @@
       <span id="version-watermark" class="version-watermark" aria-label="App version"></span>
     </footer>
   </div>
-  <script src="./app.js?v=1.0.5" defer></script>
+  <script src="./app.js?v=1.0.6" defer></script>
   <script>
     (() => {
       const version = document.querySelector('meta[name="pwa-version"]').content;
