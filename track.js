@@ -17,7 +17,7 @@ export function createTrack(width, height, pieces) {
   // In Tap to go, stop before the station so the train leaves the animal visible.
   const endPadding = isBuild ? 43 : width * 0.10 + 130;
   const available = Math.max(0, width - start - endPadding);
-  const pieceWidth = isBuild ? Math.min(86, available / Math.max(1, kinds.length)) : available;
+  const pieceWidth = isBuild ? Math.min(120, available / Math.max(1, kinds.length)) : available;
   const points = [{ x: start, y: base, angle: 0, distance: 0 }];
   const bridges = [];
 

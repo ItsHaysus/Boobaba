@@ -1,5 +1,5 @@
-import { createSound } from './sound.js?v=1.2.0';
-import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.0';
+import { createSound } from './sound.js?v=1.2.1';
+import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.1';
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
@@ -8,8 +8,8 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.0';
   const minimumWidth = 640;
   const minimumHeight = 360;
   new ResizeObserver(([{ contentRect: { width, height } }]) => {
-    app.style.width = `${Math.max(minimumWidth, Math.min(width, 900))}px`;
-    app.style.height = `${Math.max(minimumHeight, Math.min(height, 580))}px`;
+    app.style.width = `${Math.max(minimumWidth, Math.min(width, 1200))}px`;
+    app.style.height = `${Math.max(minimumHeight, Math.min(height, 720))}px`;
     app.style.setProperty('--app-scale', Math.min(1, width / minimumWidth, height / minimumHeight));
   }).observe(document.body);
 
@@ -90,6 +90,7 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.0';
 
   function setActivity(nextActivity) {
     activity = nextActivity;
+    train.classList.toggle('rolling', activity === 'ride');
     const canStop = activity !== 'idle';
     train.setAttribute('aria-label', canStop ? 'Stop the train' : 'Start the train');
     goLabel.textContent = canStop ? 'Stop' : 'Go!';
@@ -132,7 +133,8 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.0';
   }
 
   function advanceRide(elapsed) {
-    const duration = mode === 'go' ? (direction === 1 ? 3900 : 2600) : Math.max(1100, track.length * 10);
+    const minimumDuration = mode === 'go' ? 5600 : 1600;
+    const duration = reducedMotion.matches ? 1200 : Math.max(minimumDuration, track.length * 16);
     progress = Math.min(1, Math.max(0, progress + direction * elapsed / duration));
     const reachedEnd = direction === 1 ? progress === 1 : progress === 0;
     if (!reducedMotion.matches || reachedEnd) positionTrain();
