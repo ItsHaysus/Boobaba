@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e9f7ff">
+  <meta name="description" content="A gentle little train game for curious toddlers.">
+  <meta name="pwa-version" content="1.0.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Boobaba">
+  <title>Boobaba — Little Train Play</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./train.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./train.svg">
+  <link rel="stylesheet" href="./styles.css?v=1.0.0">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Boobaba home">
+        <span class="brand-train" aria-hidden="true">🚂</span>
+        <span>Boobaba</span>
+      </a>
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true" aria-label="Turn sounds off">
+        <span id="sound-icon" aria-hidden="true">🔊</span>
+      </button>
+    </header>
+
+    <main>
+      <section id="home-screen" class="screen home-screen" aria-labelledby="welcome-title">
+        <div class="welcome-art" aria-hidden="true">
+          <span class="cloud cloud-one">☁️</span><span class="cloud cloud-two">☁️</span>
+          <span class="welcome-train">🚂</span>
+          <span class="welcome-hill"></span>
+        </div>
+        <div class="welcome-copy">
+          <p class="eyebrow">ALL ABOARD, LITTLE FRIEND!</p>
+          <h1 id="welcome-title">Where shall we go?</h1>
+          <p class="intro">Pick a train game. You can play any way you like.</p>
+        </div>
+        <div class="mode-picker" role="group" aria-label="Choose a train game">
+          <button class="mode-card go-card" type="button" data-mode="go">
+            <span class="mode-art" aria-hidden="true">🚂</span>
+            <span class="mode-name">Tap to go!</span>
+            <span class="mode-hint">Make the train choo-choo</span>
+            <span class="mode-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="mode-card build-card" type="button" data-mode="build">
+            <span class="mode-art" aria-hidden="true">🛤️</span>
+            <span class="mode-name">Build a track</span>
+            <span class="mode-hint">Add pieces, then ride!</span>
+            <span class="mode-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="game-screen" class="screen game-screen" aria-labelledby="game-title" hidden>
+        <div class="game-heading">
+          <button class="back-button" id="back-button" type="button" aria-label="Back to games">←</button>
+          <h1 id="game-title">Tap to go!</h1>
+          <span class="heading-spacer" aria-hidden="true"></span>
+        </div>
+
+        <div class="scene" id="scene">
+          <div class="sun" aria-hidden="true">☀️</div>
+          <div class="scene-cloud scene-cloud-one" aria-hidden="true">☁️</div>
+          <div class="scene-cloud scene-cloud-two" aria-hidden="true">☁️</div>
+          <div class="station" id="station" aria-live="polite">
+            <span class="station-sign" id="station-sign">HELLO!</span>
+            <span class="station-animal" id="station-animal" aria-hidden="true">🐻</span>
+          </div>
+          <div class="track" id="track" aria-hidden="true">
+            <div class="track-ties"></div>
+            <div class="track-rail"></div>
+            <div class="built-pieces" id="built-pieces"></div>
+          </div>
+          <button class="train-button" id="train-button" type="button" aria-label="Start the train">
+            <span aria-hidden="true">🚂</span>
+          </button>
+          <div class="flowers" aria-hidden="true">🌼　🌷　🌼　🌱　🌷　🌼</div>
+        </div>
+
+        <div id="go-controls" class="game-controls">
+          <p id="game-message" class="game-message" aria-live="polite">Tap the train!</p>
+          <button class="big-button go-button" id="go-button" type="button">
+            <span aria-hidden="true">🚂</span><span id="go-label">Go!</span>
+          </button>
+          <button class="small-play-button" id="wave-button" type="button">👋 Say hello!</button>
+        </div>
+
+        <div id="build-controls" class="game-controls" hidden>
+          <p id="build-message" class="game-message" aria-live="polite">Tap a track piece to add it!</p>
+          <div class="piece-picker" role="group" aria-label="Add track pieces">
+            <button class="piece-button" type="button" data-piece="straight"><span aria-hidden="true">━</span><span>Straight</span></button>
+            <button class="piece-button" type="button" data-piece="curve"><span aria-hidden="true">⌒</span><span>Curvy</span></button>
+            <button class="piece-button" type="button" data-piece="bridge"><span aria-hidden="true">🌉</span><span>Bridge</span></button>
+          </div>
+          <div class="build-actions">
+            <button class="big-button ride-button" id="ride-button" type="button" disabled><span aria-hidden="true">🚂</span> Ride!</button>
+            <button class="small-play-button clear-button" id="clear-button" type="button">Start again</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer><span aria-hidden="true">🌈</span> Just play. No wrong way. <span aria-hidden="true">🌈</span></footer>
+  </div>
+  <script src="./app.js?v=1.0.0" defer></script>
+  <script>
+    (() => {
+      const version = document.querySelector('meta[name="pwa-version"]').content;
+      if (!('serviceWorker' in navigator)) return;
+      let reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloading) return;
+        reloading = true;
+        window.location.reload();
+      });
+      window.addEventListener('load', async () => {
+        try {
+          const registration = await navigator.serviceWorker.register(`./service-worker.js?v=${encodeURIComponent(version)}`, { updateViaCache: 'none' });
+          const update = () => registration.update().catch(error => console.error('Boobaba update check failed:', error));
+          update();
+          window.addEventListener('pageshow', update);
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') update();
+          });
+        } catch (error) {
+          console.error('Boobaba offline setup failed:', error);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

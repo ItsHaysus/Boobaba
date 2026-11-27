@@ -1,0 +1,15 @@
+{
+  "name": "Boobaba — Little Train Play",
+  "short_name": "Boobaba",
+  "description": "A gentle little train game for curious toddlers.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9f7ff",
+  "theme_color": "#e9f7ff",
+  "orientation": "portrait-primary",
+  "lang": "en",
+  "icons": [
+    { "src": "./train.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
