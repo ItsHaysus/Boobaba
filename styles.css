@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   font-family: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
   color: #28415c;
   background: #e9f7ff;
@@ -32,9 +32,37 @@ button:focus-visible, a:focus-visible { outline: 4px solid #e99745; outline-offs
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: max(10px, env(safe-area-inset-top)) 20px max(14px, env(safe-area-inset-bottom));
+  padding: max(10px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
+}
+
+.rotate-screen { display: none; }
+:root:not(.installed) .installed-only { display: none; }
+.installed .install-guide { display: none; }
+.install-guide {
+  margin: 8px 0 16px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: #fff;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.install-guide h1 { font-size: 1.25rem; }
+.install-guide ul { margin: 6px 0; padding-left: 20px; }
+.install-guide p { margin: 0; }
+
+@media (orientation: portrait) {
+  .installed .app { display: none; }
+  .installed .rotate-screen {
+    display: grid;
+    min-height: 100vh;
+    min-height: 100dvh;
+    align-content: center;
+    padding: 24px;
+    text-align: center;
+  }
 }
 
 .topbar {
@@ -264,6 +292,7 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   transition: left 3.8s linear, transform .2s;
 }
 .train-button img { width: 100%; height: auto; object-fit: contain; filter: drop-shadow(0 4px 2px rgba(46, 91, 114, .18)); }
+.train-button.returning img { transform: scaleX(-1); }
 .train-button.moving { left: calc(100% - 135px); }
 .train-button.rolling { animation: train-bounce .28s ease-in-out infinite alternate; }
 @keyframes train-bounce { to { transform: translateY(-4px) rotate(-1deg); } }
@@ -347,6 +376,34 @@ footer span { padding: 0 4px; }
   font-size: .62rem;
   font-weight: 600;
   opacity: .7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root { color: #e5eff7; background: #131f2e; }
+  body { background: linear-gradient(180deg, #131f2e 0%, #182838 74%); }
+
+  .brand, h1 { color: #b6e4ff; }
+  .eyebrow, .intro, .game-message, footer, .version-watermark { color: #b3c8d9; }
+  .install-guide { background: #253b50; }
+  .sound-toggle, .back-button, .small-play-button, .piece-button {
+    background: #253b50;
+    box-shadow: 0 4px 0 #0c1622;
+    color: #d3edff;
+  }
+  .piece-button span:first-child { color: #e2b78f; }
+  .mode-card { color: #f5f3eb; box-shadow: 0 6px 0 #0c1622; }
+  .go-card { background: #534526; }
+  .build-card { background: #22483e; }
+  .mode-hint, .mode-arrow { color: #d0dcd9; }
+  .go-button { background: #20698e; }
+  .ride-button { background: #287454; }
+
+  .welcome-art { background: linear-gradient(180deg, #213a60 0%, #385573 76%, #2e594b 76%); }
+  .welcome-art::after { background: #25483e; }
+  .scene { background: linear-gradient(180deg, #233f62 0%, #415d78 70%, #315447 70%); }
+  .flowers { color: #a0d3a7; }
+  .track-rail, .track-piece { border-color: #a0aab6; }
+  .track-piece { color: #c0ebfd; }
 }
 
 @media (max-height: 650px) and (min-width: 600px) {

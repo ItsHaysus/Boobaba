@@ -1,4 +1,6 @@
 (() => {
+  if (!document.documentElement.classList.contains('installed')) return;
+
   const homeScreen = document.querySelector('#home-screen');
   const gameScreen = document.querySelector('#game-screen');
   const goControls = document.querySelector('#go-controls');
@@ -54,6 +56,9 @@
   function setMoving(nextMoving) {
     window.clearTimeout(rideTimer);
     rideTimer = undefined;
+    if (nextMoving !== moving) {
+      train.classList.toggle('returning', !nextMoving);
+    }
     moving = nextMoving;
     train.classList.toggle('moving', moving);
     train.classList.toggle('rolling', moving);
@@ -94,6 +99,7 @@
     buildControls.hidden = !isBuild;
     gameTitle.textContent = isBuild ? 'Build a track' : 'Tap to go!';
     setMoving(false);
+    train.classList.remove('returning');
     window.scrollTo(0, 0);
   }
 
