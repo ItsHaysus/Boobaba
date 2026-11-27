@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#a5e5ff"/>
-  <circle cx="390" cy="106" r="44" fill="#ffd35a"/>
-  <path d="M0 360c103-48 205-45 301 5 78 40 146 40 211 9v138H0z" fill="#8ed8a8"/>
-  <text x="256" y="350" text-anchor="middle" font-size="250">🚂</text>
-</svg>

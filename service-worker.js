@@ -1,13 +1,16 @@
 const CACHE_PREFIX = 'boobaba-';
-const VERSION = new URL(self.location.href).searchParams.get('v') || '1.0.0';
+const VERSION = new URL(self.location.href).searchParams.get('v') || 'unversioned';
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const SHELL = [
   './',
   './index.html',
-  './styles.css?v=1.0.0',
-  './app.js?v=1.0.0',
+  './styles.css?v=1.0.1',
+  './app.js?v=1.0.1',
   './manifest.webmanifest',
-  './train.svg',
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-180.png',
 ];
 
 self.addEventListener('install', event => {

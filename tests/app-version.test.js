@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const root = new URL('../', import.meta.url);
+const read = path => readFile(new URL(path, root), 'utf8');
+const [html, worker, manifestText, packageText] = await Promise.all([
+  read('index.html'),
+  read('service-worker.js'),
+  read('manifest.webmanifest'),
+  read('package.json'),
+]);
+const manifest = JSON.parse(manifestText);
+const packageInfo = JSON.parse(packageText);
+
+test('release version is consistent across the PWA shell and watermark', () => {
+  const version = packageInfo.version;
+  assert.match(html, new RegExp(`<meta name="pwa-version" content="${version.replaceAll('.', '\\.')}">`));
+  assert.match(html, /watermark\.textContent = `v\$\{version\}`/);
+
+  for (const asset of ['styles.css', 'app.js']) {
+    assert.ok(html.includes(`./${asset}?v=${version}`));
+    assert.ok(worker.includes(`./${asset}?v=${version}`));
+  }
+});
+
+test('PWA name and install icons reference the new branded assets', async () => {
+  assert.equal(manifest.name, 'Boo-baba!');
+  assert.equal(manifest.short_name, 'Boo-baba!');
+  assert.ok(html.includes('<title>Boo-baba! — Little Train Play</title>'));
+  assert.ok(html.includes('<span>Boo-baba!</span>'));
+  const iconPaths = manifest.icons.map(icon => icon.src);
+  assert.ok(iconPaths.includes('./icon.svg'));
+  assert.ok(iconPaths.includes('./icon-192.png'));
+  assert.ok(iconPaths.includes('./icon-512.png'));
+  assert.ok(html.includes('./icon-180.png'));
+  const paths = [...iconPaths, './icon-180.png'];
+  await Promise.all(paths.map(path => readFile(new URL(path.slice(2), root))));
+  for (const [file, size] of [['icon-180.png', 180], ['icon-192.png', 192], ['icon-512.png', 512]]) {
+    const png = await readFile(new URL(file, root));
+    assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [size, size]);
+  }
+});

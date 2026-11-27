@@ -331,6 +331,8 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
 .build-actions { margin-top: 4px; }
 .clear-button { background: #fff; }
 footer {
+  position: relative;
+  min-height: 34px;
   padding: 10px 4px 0;
   color: #7892a2;
   text-align: center;
@@ -338,6 +340,15 @@ footer {
   font-weight: 700;
 }
 footer span { padding: 0 4px; }
+.version-watermark {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  color: #7892a2;
+  font-size: .62rem;
+  font-weight: 600;
+  opacity: .7;
+}
 
 @media (max-height: 650px) and (min-width: 600px) {
   .home-screen { padding-top: 0; }

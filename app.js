@@ -42,7 +42,7 @@
       oscillator.start();
       oscillator.stop(audioContext.currentTime + duration);
     } catch (error) {
-      console.warn('Boobaba sound is unavailable:', error);
+      console.warn('Boo-baba sound is unavailable:', error);
     }
   }
 

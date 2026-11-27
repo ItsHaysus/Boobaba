@@ -5,7 +5,7 @@ import test from 'node:test';
 
 const source = await readFile(new URL('../service-worker.js', import.meta.url), 'utf8');
 
-test('installs the current app shell and removes older Boobaba caches on activation', async () => {
+test('installs the current app shell and removes older Boo-baba caches on activation', async () => {
   const listeners = new Map();
   const opened = [];
   const deleted = [];
@@ -19,7 +19,7 @@ test('installs the current app shell and removes older Boobaba caches on activat
   const caches = {
     open: async name => {
       opened.push(name);
-      return { addAll: async assets => assert.ok(assets.includes('./app.js?v=1.0.0')) };
+      return { addAll: async assets => assert.ok(assets.includes('./app.js?v=1.0.1')) };
     },
     keys: async () => ['boobaba-1.0.0', 'unrelated-cache'],
     delete: async name => { deleted.push(name); },
