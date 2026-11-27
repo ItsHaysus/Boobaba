@@ -69,6 +69,18 @@ test('an interrupted engine can retry on the same element and stays quiet after 
   assert.equal(instances.length, 1);
 });
 
+test('the whistle plays once on its own sound channel', async t => {
+  const instances = mockAudio(t);
+  const sound = createSound();
+  const playback = sound.play('whistle', 'whistle');
+  const [whistle] = instances;
+
+  assert.match(whistle.src, /whistle\.mp3/);
+  assert.equal(whistle.loop, false);
+  whistle.dispatchEvent(new Event('ended'));
+  await playback;
+});
+
 test('a greeting settles when it finishes, is muted, or cannot play', async t => {
   const instances = mockAudio(t);
   const sound = createSound();

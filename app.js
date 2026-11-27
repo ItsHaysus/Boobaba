@@ -1,5 +1,5 @@
-import { createSound } from './sound.js?v=1.2.2';
-import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.2';
+import { createSound } from './sound.js?v=1.2.3';
+import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.3';
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
@@ -249,9 +249,12 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.2';
   document.querySelectorAll('[data-mode]').forEach(button => {
     button.addEventListener('click', () => openMode(button.dataset.mode));
   });
-  document.querySelector('#welcome-train').addEventListener('click', () => {
-    if (soundsOn) audio.play('train', 'feedback');
+  const welcomeTrain = document.querySelector('#welcome-train');
+  welcomeTrain.addEventListener('click', () => {
+    if (soundsOn) audio.play('whistle', 'whistle');
   });
+  welcomeTrain.addEventListener('contextmenu', event => event.preventDefault());
+  welcomeTrain.addEventListener('dragstart', event => event.preventDefault());
   document.querySelector('#back-button').addEventListener('click', () => {
     gameScreen.hidden = true;
     homeScreen.hidden = false;

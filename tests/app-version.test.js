@@ -4,10 +4,11 @@ import test from 'node:test';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
-const [html, app, worker, manifestText, packageText] = await Promise.all([
+const [html, app, worker, styles, manifestText, packageText] = await Promise.all([
   read('index.html'),
   read('app.js'),
   read('service-worker.js'),
+  read('styles.css'),
   read('manifest.webmanifest'),
   read('package.json'),
 ]);
@@ -34,9 +35,13 @@ test('PWA name and install icons reference the new branded assets', async () => 
   assert.equal(manifest.short_name, 'Boo-baba!');
   assert.ok(html.includes('<title>Boo-baba! — Little Train Play</title>'));
   assert.ok(html.includes('<span>Boo-baba!</span>'));
-  assert.ok(html.includes('id="welcome-train" type="button" aria-label="Hear the train go choo-choo"'));
-  assert.ok(app.includes("document.querySelector('#welcome-train').addEventListener('click'"));
-  assert.ok(app.includes("audio.play('train', 'feedback')"));
+  assert.ok(html.includes('id="welcome-train" type="button" aria-label="Play the train whistle"'));
+  assert.ok(app.includes("audio.play('whistle', 'whistle')"));
+  assert.ok(app.includes("welcomeTrain.addEventListener('contextmenu', event => event.preventDefault())"));
+  assert.ok(app.includes("welcomeTrain.addEventListener('dragstart', event => event.preventDefault())"));
+  assert.ok(worker.includes("'train', 'whistle', 'tap'"));
+  assert.ok(styles.includes('-webkit-touch-callout: none'));
+  assert.ok(styles.includes('-webkit-user-select: none'));
   const iconPaths = manifest.icons.map(icon => icon.src);
   assert.ok(iconPaths.includes('./icon.svg'));
   assert.ok(iconPaths.includes('./icon-192.png'));
