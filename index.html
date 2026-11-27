@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#e9f7ff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131f2e" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A gentle little train game for curious toddlers.">
-  <meta name="pwa-version" content="1.2.8">
+  <meta name="pwa-version" content="1.2.9">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Boo-baba!">
@@ -16,7 +16,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=1.2.8">
+  <link rel="stylesheet" href="./styles.css?v=1.2.9">
   <script>
     const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     if (localPreview || navigator.standalone || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) {
@@ -25,6 +25,7 @@
   </script>
 </head>
 <body>
+  <div class="wash-bubbles" id="wash-bubbles" aria-hidden="true"></div>
   <div class="app">
     <header class="topbar">
       <a class="brand" href="./" aria-label="Boo-baba! home">
@@ -103,6 +104,8 @@
             <span class="train-dirt" aria-hidden="true">
               <span></span><span></span><span></span><span></span><span></span>
             </span>
+            <span class="train-wet" aria-hidden="true">💧</span>
+            <span class="wash-sponge" aria-hidden="true">🧽</span>
           </button>
           <div class="flowers" aria-hidden="true">🌼　🌷　🌼　🌱　🌷　🌼</div>
         </div>
@@ -137,12 +140,12 @@
         </div>
 
         <div id="wash-controls" class="game-controls wash-controls" hidden>
-          <p id="wash-message" class="game-message" aria-live="polite">Tap bubbles, scrub, and rinse!</p>
+          <p id="wash-message" class="game-message" aria-live="polite">Pick Scrub and swipe the train!</p>
           <div class="wash-picker" role="group" aria-label="Wash the train">
             <button class="wash-tool" type="button" data-wash-tool="bubbles" aria-label="Add bubbles">
               <span aria-hidden="true">🫧</span><span>Bubbles</span>
             </button>
-            <button class="wash-tool" type="button" data-wash-tool="scrub" aria-label="Scrub the train">
+            <button class="wash-tool" type="button" data-wash-tool="scrub" aria-label="Scrub the train" aria-pressed="false">
               <span aria-hidden="true">🧽</span><span>Scrub</span>
             </button>
             <button class="wash-tool" type="button" data-wash-tool="rinse" aria-label="Rinse the train">
@@ -157,7 +160,7 @@
       <span id="version-watermark" class="version-watermark" aria-label="App version"></span>
     </footer>
   </div>
-  <script type="module" src="./app.js?v=1.2.8"></script>
+  <script type="module" src="./app.js?v=1.2.9"></script>
   <script>
     (() => {
       const version = document.querySelector('meta[name="pwa-version"]').content;
