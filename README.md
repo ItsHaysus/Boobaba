@@ -35,9 +35,11 @@ When changing app assets:
 
 The versioned service-worker URL and asset URLs help avoid stale files in browser and hosting caches. Keep these version values in sync.
 
-## Publish
+## Publish on GitHub Pages
 
-Boobaba is a static site; it has no build or deployment command. It can be hosted on GitHub Pages or another HTTPS static host. For GitHub Pages, select the `main` branch and `/ (root)` as the publishing source in the repository's **Settings → Pages**. Once hosted, use the public HTTPS address to install the PWA.
+Boobaba is a static site and has no build step. The workflow in `.github/workflows/pages.yml` publishes the repository on every push to `main`.
+
+To enable it, open the repository's **Settings → Pages** and select **GitHub Actions** as the build and deployment source. After the first successful workflow run, use the Pages URL shown in the repository settings to install the PWA.
 
 ## License
 
