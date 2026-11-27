@@ -7,19 +7,19 @@
   <meta name="theme-color" content="#e9f7ff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131f2e" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A gentle little train game for curious toddlers.">
-  <meta name="pwa-version" content="1.0.6">
+  <meta name="pwa-version" content="1.0.7">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Boo-baba!">
   <title>Boo-baba! — Little Train Play</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=1.0.6">
+  <link rel="stylesheet" href="./styles.css?v=1.0.7">
   <script>
     const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
-    if (localPreview || navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+    if (localPreview || navigator.standalone || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) {
       document.documentElement.classList.add('installed');
     }
   </script>
@@ -62,13 +62,13 @@
           <button class="mode-card go-card" type="button" data-mode="go">
             <span class="mode-art" aria-hidden="true"><img src="./train-transparent.png" alt=""></span>
             <span class="mode-name">Tap to go!</span>
-            <span class="mode-hint">Make the train choo-choo</span>
+            <span class="mode-hint">Meet and match animals</span>
             <span class="mode-arrow" aria-hidden="true">›</span>
           </button>
           <button class="mode-card build-card" type="button" data-mode="build">
             <span class="mode-art" aria-hidden="true">🛤️</span>
             <span class="mode-name">Build a track</span>
-            <span class="mode-hint">Add pieces, then ride!</span>
+            <span class="mode-hint">Mix pieces and test your track</span>
             <span class="mode-arrow" aria-hidden="true">›</span>
           </button>
         </div>
@@ -105,7 +105,12 @@
           <button class="big-button go-button" id="go-button" type="button">
             <img class="train-button-icon" src="./train-transparent.png" alt=""><span id="go-label">Go!</span>
           </button>
-          <button class="small-play-button" id="wave-button" type="button">👋 Say hello!</button>
+          <button class="small-play-button" id="whistle-button" type="button">🎵 Blow the whistle!</button>
+          <div class="animal-picker" id="animal-picker" role="group" aria-label="Match the animal at the station" hidden>
+            <button class="piece-button" type="button"></button>
+            <button class="piece-button" type="button"></button>
+            <button class="piece-button" type="button"></button>
+          </div>
         </div>
 
         <div id="build-controls" class="game-controls" hidden>
@@ -116,9 +121,12 @@
             <button class="piece-button" type="button" data-piece="bridge"><span aria-hidden="true">🌉</span><span>Bridge</span></button>
           </div>
           <div class="build-actions">
-            <button class="big-button ride-button" id="ride-button" type="button" disabled><img class="train-button-icon" src="./train-transparent.png" alt=""> Ride!</button>
-            <button class="small-play-button clear-button" id="clear-button" type="button">Start again</button>
+            <button class="small-play-button" id="undo-button" type="button" disabled>↶ Undo</button>
+            <button class="small-play-button clear-button" id="clear-button" type="button" disabled>Clear</button>
           </div>
+          <button class="big-button ride-button" id="ride-button" type="button" disabled>
+            <img class="train-button-icon" src="./train-transparent.png" alt=""><span id="ride-label">Ride!</span>
+          </button>
         </div>
       </section>
     </main>
@@ -127,7 +135,7 @@
       <span id="version-watermark" class="version-watermark" aria-label="App version"></span>
     </footer>
   </div>
-  <script src="./app.js?v=1.0.6" defer></script>
+  <script src="./app.js?v=1.0.7" defer></script>
   <script>
     (() => {
       const version = document.querySelector('meta[name="pwa-version"]').content;

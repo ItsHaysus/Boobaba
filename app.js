@@ -21,25 +21,36 @@
   const gameMessage = document.querySelector('#game-message');
   const buildMessage = document.querySelector('#build-message');
   const rideButton = document.querySelector('#ride-button');
+  const rideLabel = document.querySelector('#ride-label');
+  const undoButton = document.querySelector('#undo-button');
+  const clearButton = document.querySelector('#clear-button');
   const soundToggle = document.querySelector('#sound-toggle');
   const soundIcon = document.querySelector('#sound-icon');
   const stationAnimal = document.querySelector('#station-animal');
   const stationSign = document.querySelector('#station-sign');
-  const track = document.querySelector('#track');
   const scene = document.querySelector('#scene');
   const builtPieces = document.querySelector('#built-pieces');
-  const animals = ['🐻', '🐰', '🦊', '🐼', '🐸', '🐱'];
-  const stations = ['HELLO!', 'HAPPY!', 'WAVE!', 'YAY!', 'HI FRIEND!'];
+  const animalPicker = document.querySelector('#animal-picker');
+  const animalButtons = [...animalPicker.querySelectorAll('button')];
+  const animals = [
+    { name: 'Bear', icon: '🐻' }, { name: 'Rabbit', icon: '🐰' },
+    { name: 'Fox', icon: '🦊' }, { name: 'Panda', icon: '🐼' },
+    { name: 'Frog', icon: '🐸' }, { name: 'Cat', icon: '🐱' },
+  ];
   let mode = 'go';
   let moving = false;
   let soundsOn = true;
-  let pieces = 0;
+  let stationFriend = animals[0];
   let rideTimer;
   let audioContext;
 
   function playTone(frequency, duration = 0.12, type = 'sine', volume = 0.045) {
     if (!soundsOn) return;
     try {
+      // iOS Web Audio uses the ringer's mute setting unless the page requests media playback.
+      if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+        navigator.audioSession.type = 'playback';
+      }
       audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
       if (audioContext.state === 'suspended') audioContext.resume();
       const oscillator = audioContext.createOscillator();
@@ -73,6 +84,7 @@
     train.classList.toggle('rolling', moving);
     train.setAttribute('aria-label', moving ? 'Stop the train' : 'Start the train');
     goLabel.textContent = moving ? 'Stop' : 'Go!';
+    rideLabel.textContent = moving ? 'Stop' : 'Ride!';
     gameMessage.textContent = moving ? 'Chugga, chugga, choo-choo!' : 'Tap the train!';
     if (moving) {
       chug();
@@ -84,18 +96,43 @@
   function trainArrived() {
     if (!moving) return;
     setMoving(false);
-    stationAnimal.textContent = animals[Math.floor(Math.random() * animals.length)];
-    stationSign.textContent = stations[Math.floor(Math.random() * stations.length)];
-    gameMessage.textContent = 'A friend says hello!';
+    if (mode === 'go') showAnimalMatch();
+    else buildMessage.textContent = 'You made it! Try a different track.';
     playTone(660, 0.22, 'sine', 0.05);
     window.setTimeout(() => playTone(790, 0.28, 'sine', 0.045), 150);
   }
 
+  function showAnimalMatch() {
+    const choices = animals.filter(animal => animal !== stationFriend);
+    const buttons = animalButtons.map(() => choices.splice(Math.floor(Math.random() * choices.length), 1)[0]);
+    stationFriend = buttons[Math.floor(Math.random() * buttons.length)];
+    stationAnimal.textContent = stationFriend.icon;
+    stationSign.textContent = stationFriend.name.toUpperCase();
+    gameMessage.textContent = 'Find the matching animal!';
+    animalButtons.forEach((button, index) => {
+      const { name, icon } = buttons[index];
+      button.textContent = icon;
+      button.setAttribute('aria-label', name);
+      button.value = name;
+    });
+    animalPicker.hidden = false;
+  }
+
   function beginRide() {
+    if (mode === 'build' && !builtPieces.childElementCount) return;
+    animalPicker.hidden = true;
+    setMoving(true);
+    if (mode === 'build') buildMessage.textContent = 'Here we go! Choo-choo!';
+    rideTimer = window.setTimeout(trainArrived, 3900);
+  }
+
+  function toggleRide() {
     if (!moving) {
-      setMoving(true);
-      rideTimer = window.setTimeout(trainArrived, 3900);
+      beginRide();
+      return;
     }
+    setMoving(false);
+    if (mode === 'build') updateTrackControls();
   }
 
   function openMode(selectedMode) {
@@ -108,15 +145,18 @@
     buildControls.hidden = !isBuild;
     gameTitle.textContent = isBuild ? 'Build a track' : 'Tap to go!';
     setMoving(false);
+    animalPicker.hidden = true;
+    updateTrackControls();
     train.classList.remove('returning');
   }
 
-  function clearTrack() {
-    pieces = 0;
-    track.dataset.pieces = '0';
-    builtPieces.replaceChildren();
-    rideButton.disabled = true;
-    buildMessage.textContent = 'Tap a track piece to add it!';
+  function updateTrackControls() {
+    const count = builtPieces.childElementCount;
+    rideButton.disabled = undoButton.disabled = clearButton.disabled = count === 0;
+    train.disabled = mode === 'build' && count === 0;
+    buildMessage.textContent = count
+      ? `${count} of 8 pieces. ${count === 8 ? 'Ready to ride!' : 'Add more or ride!'}`
+      : 'Tap a piece to start your track!';
   }
 
   document.querySelectorAll('[data-mode]').forEach(button => {
@@ -127,43 +167,51 @@
     gameScreen.hidden = true;
     homeScreen.hidden = false;
   });
-  goButton.addEventListener('click', () => {
-    if (moving) setMoving(false);
-    else beginRide();
+  goButton.addEventListener('click', toggleRide);
+  train.addEventListener('click', toggleRide);
+  document.querySelector('#whistle-button').addEventListener('click', () => {
+    playTone(740, 0.28, 'sine', 0.05);
+    window.setTimeout(() => playTone(550, 0.25, 'sine', 0.04), 180);
+    scene.classList.remove('whistling');
+    void scene.offsetWidth;
+    scene.classList.add('whistling');
   });
-  train.addEventListener('click', () => {
-    if (moving) setMoving(false);
-    else beginRide();
-  });
-  document.querySelector('#wave-button').addEventListener('click', () => {
-    stationAnimal.textContent = animals[Math.floor(Math.random() * animals.length)];
-    stationSign.textContent = stations[Math.floor(Math.random() * stations.length)];
-    gameMessage.textContent = 'Hello, little friend!';
-    playTone(730, 0.25, 'sine', 0.04);
+  animalButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      if (button.value !== stationFriend.name) {
+        gameMessage.textContent = `Look for the ${stationFriend.name.toLowerCase()}!`;
+        return;
+      }
+      animalPicker.hidden = true;
+      stationSign.textContent = 'ALL ABOARD!';
+      gameMessage.textContent = `${stationFriend.name} says hello! Go again?`;
+      playTone(880, 0.3, 'sine', 0.045);
+      goButton.focus();
+    });
   });
   document.querySelectorAll('[data-piece]').forEach(button => {
     button.addEventListener('click', () => {
-      if (pieces >= 8) return;
-      pieces += 1;
-      track.dataset.pieces = String(pieces);
+      if (builtPieces.childElementCount >= 8) return;
+      if (moving) setMoving(false);
       const piece = document.createElement('span');
       piece.className = `track-piece ${button.dataset.piece}`;
       piece.textContent = button.dataset.piece === 'curve' ? '⌒' : button.dataset.piece === 'bridge' ? '🌉' : '';
       builtPieces.append(piece);
-      rideButton.disabled = false;
-      buildMessage.textContent = pieces >= 8 ? 'Your track is ready!' : 'More track! Or tap Ride!';
-      playTone(440 + pieces * 25, 0.1);
+      updateTrackControls();
+      playTone(440 + builtPieces.childElementCount * 25, 0.1);
     });
   });
-  rideButton.addEventListener('click', () => {
-    if (!pieces) return;
-    buildMessage.textContent = 'Here we go! Choo-choo!';
-    beginRide();
-    window.setTimeout(() => {
-      if (mode === 'build') buildMessage.textContent = 'That was fun! Add more track.';
-    }, 4200);
+  rideButton.addEventListener('click', toggleRide);
+  undoButton.addEventListener('click', () => {
+    setMoving(false);
+    builtPieces.lastElementChild?.remove();
+    updateTrackControls();
   });
-  document.querySelector('#clear-button').addEventListener('click', clearTrack);
+  clearButton.addEventListener('click', () => {
+    setMoving(false);
+    builtPieces.replaceChildren();
+    updateTrackControls();
+  });
   soundToggle.addEventListener('click', () => {
     soundsOn = !soundsOn;
     soundToggle.setAttribute('aria-pressed', String(soundsOn));
@@ -172,5 +220,5 @@
     if (soundsOn) playTone(520);
   });
 
-  clearTrack();
+  updateTrackControls();
 })();

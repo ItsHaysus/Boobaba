@@ -1,9 +1,9 @@
 # Boo-baba!
 
-Boo-baba! is a small, installable train-play PWA made for toddler-sized hands. It has no scores, timers, reading requirements, or wrong answers. The first two modes are:
+Boo-baba! is a small, installable train-play PWA for ages 3 and up. Both games use large touch controls and let children play at their own pace.
 
-- **Tap to go!** — tap the train to ride between friendly stations, or tap the wave button to say hello.
-- **Build a track** — tap oversized track-piece buttons to add straight, curvy, and bridge pieces, then tap **Ride!**
+- **Tap to go!** — drive the train, blow the whistle, and match the animal waiting at the station.
+- **Build a track** — put straight pieces, curves, and bridges in any order. Count up to eight pieces, undo changes, and test the track with a ride.
 
 Sounds are generated in the browser and can be turned off at any time. The app does not collect or transmit personal data.
 
@@ -29,7 +29,7 @@ Service workers require HTTPS or localhost. On iPhone or iPad, open the hosted s
 
 After the first successful online load, the service worker caches the app shell for offline use. It checks for updates on launch and when the app returns to the foreground. An update activates immediately, removes the previous Boo-baba! app cache, and reloads the page; the PWA does not need to be reinstalled. The small version watermark in the footer confirms which release is running. The hosting site must publish the new files for an update to become available.
 
-The app version is `1.0.6`. When publishing a change, increment the version in `package.json` and the `pwa-version` meta tag in `index.html`. Update the `?v=` values on the app and stylesheet references in `index.html` and in the service-worker app shell. Keep those values identical so browsers fetch the new files and the worker creates a fresh cache. The version test checks that these values stay aligned.
+The app version is `1.0.7`. When publishing a change, increment the version in `package.json` and the `pwa-version` meta tag in `index.html`. Update the `?v=` values on the app and stylesheet references in `index.html` and in the service-worker app shell. Keep those values identical so browsers fetch the new files and the worker creates a fresh cache. The version test checks that these values stay aligned.
 
 The versioned service-worker URL and asset URLs help avoid stale files in browser and hosting caches. Keep the package, page, and worker versions in sync.
 

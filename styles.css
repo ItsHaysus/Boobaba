@@ -485,8 +485,10 @@ footer span { padding: 0 4px; }
 .installed .scene { height: auto; min-height: 0; }
 .installed .station { bottom: 76px; }
 .installed .track { bottom: 41px; }
+.installed .build-mode .track { overflow: visible; }
+.installed .built-pieces { left: 4%; right: 4%; }
 .installed .train-button { bottom: 66px; }
-.installed .track-piece { flex: 0 1 58px; min-width: 0; }
+.installed .track-piece { flex: 1 1 0; min-width: 0; }
 .installed .game-controls {
   display: flex;
   flex-direction: column;
@@ -503,9 +505,25 @@ footer span { padding: 0 4px; }
   padding: 4px 10px;
 }
 .installed .piece-picker,
+.installed .animal-picker,
 .installed .build-actions { display: flex; justify-content: center; gap: 6px; margin: 0; }
 .installed .piece-button { min-width: 0; min-height: 54px; flex: 1; padding: 4px; }
+.animal-picker .piece-button { font-size: 1.65rem; }
+.game-controls button:disabled { opacity: .48; cursor: default; }
+.scene.whistling .train-button::after {
+  position: absolute;
+  top: 2px;
+  left: 45%;
+  pointer-events: none;
+  content: "🎵";
+  animation: whistle-note .65s ease-out both;
+}
+
+@keyframes whistle-note {
+  to { transform: translateY(-32px); opacity: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
+  .scene.whistling .train-button::after { animation: none !important; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
