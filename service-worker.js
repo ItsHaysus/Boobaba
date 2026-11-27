@@ -4,24 +4,18 @@ const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const SHELL = [
   './',
   './index.html',
-  './styles.css?v=1.1.0',
-  './app.js?v=1.1.0',
-  './track.js?v=1.1.0',
-  './sound.js?v=1.1.0',
+  './styles.css?v=1.2.0',
+  './app.js?v=1.2.0',
+  './track.js?v=1.2.0',
+  './sound.js?v=1.2.0',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
   './icon-180.png',
   './train-transparent.png',
-  './audio/train.mp3',
-  './audio/whistle.mp3',
-  './audio/bear.mp3',
-  './audio/rabbit.mp3',
-  './audio/fox.mp3',
-  './audio/panda.mp3',
-  './audio/frog.mp3',
-  './audio/cat.mp3',
+  ...['train', 'whistle', 'tap', 'arrival', 'bear', 'rabbit', 'fox', 'panda', 'frog', 'cat']
+    .map(clip => `./audio/${clip}.mp3?v=${VERSION}`),
 ];
 
 self.addEventListener('install', event => {
@@ -49,8 +43,39 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  event.respondWith(caches.match(request).then(cached => cached || fetch(request)));
+  event.respondWith(cachedAsset(request, url));
 });
+
+async function cachedAsset(request, url) {
+  const cached = await caches.match(request);
+  if (!cached) return fetch(request);
+  const range = request.headers.get('Range');
+  if (range && url.pathname.endsWith('.mp3')) return audioRange(cached, range);
+  return cached;
+}
+
+async function audioRange(response, range) {
+  // Safari probes MP3s with byte-range requests, including when playing from the cache.
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(range.trim());
+  if (!match || (!match[1] && !match[2])) return response;
+
+  const [, first, last] = match;
+  const audio = await response.blob();
+  const start = first ? Number(first) : Math.max(0, audio.size - Number(last));
+  const end = first && last ? Math.min(Number(last), audio.size - 1) : audio.size - 1;
+  if (start > end) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${audio.size}` } });
+  }
+  return new Response(audio.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': audio.type || 'audio/mpeg',
+      'Content-Range': `bytes ${start}-${end}/${audio.size}`,
+      'Content-Length': String(end + 1 - start),
+      'Accept-Ranges': 'bytes',
+    },
+  });
+}
 
 async function networkFirst(request) {
   const cache = await caches.open(CACHE_NAME);

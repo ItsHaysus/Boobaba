@@ -1,5 +1,5 @@
-import { createSound } from './sound.js?v=1.1.0';
-import { createTrack, drawTrack, trainPosition } from './track.js?v=1.1.0';
+import { createSound } from './sound.js?v=1.2.0';
+import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.0';
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
@@ -51,11 +51,13 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.1.0';
   const audio = createSound();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let mode = 'go';
-  let moving = false;
+  let activity = 'idle';
   let soundsOn = true;
   let stationFriend = animals[0];
   let track;
   let progress = 0;
+  let direction = 1;
+  let greeting;
   let rideFrame;
   let lastFrame;
 
@@ -81,36 +83,68 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.1.0';
   }
   new ResizeObserver(layoutTrack).observe(scene);
 
-  function setMoving(nextMoving) {
-    window.cancelAnimationFrame(rideFrame);
-    moving = nextMoving;
-    train.setAttribute('aria-label', moving ? 'Stop the train' : 'Start the train');
-    goLabel.textContent = moving ? 'Stop' : 'Go!';
-    rideLabel.textContent = moving ? 'Stop' : 'Ride!';
-    gameMessage.textContent = moving ? 'Chugga, chugga, choo-choo!' : 'Tap the train!';
-    if (moving) {
-      lastFrame = performance.now();
-      rideFrame = window.requestAnimationFrame(advanceRide);
-      if (soundsOn && !reducedMotion.matches) audio.play('train', 'engine');
-    } else {
-      audio.stop('engine');
+  function setDirection(nextDirection) {
+    direction = nextDirection;
+    train.classList.toggle('facing-left', direction === -1);
+  }
+
+  function setActivity(nextActivity) {
+    activity = nextActivity;
+    const canStop = activity !== 'idle';
+    train.setAttribute('aria-label', canStop ? 'Stop the train' : 'Start the train');
+    goLabel.textContent = canStop ? 'Stop' : 'Go!';
+    rideLabel.textContent = canStop ? 'Stop' : 'Ride!';
+    if (activity !== 'ride') audio.stop('engine');
+  }
+
+  function recoverEngine() {
+    if (activity === 'ride' && soundsOn && !reducedMotion.matches && !document.hidden) {
+      audio.loopEngine();
     }
   }
 
-  function advanceRide(now) {
-    const duration = mode === 'go' ? 3900 : Math.max(1100, track.length * 10);
-    progress = reducedMotion.matches ? 1 : Math.min(1, progress + Math.max(0, now - lastFrame) / duration);
-    lastFrame = now;
-    positionTrain();
-    if (progress === 1) trainArrived();
-    else rideFrame = window.requestAnimationFrame(advanceRide);
+  function resumeGame() {
+    if (document.hidden || (activity !== 'ride' && activity !== 'greeting')) return;
+    if (rideFrame === undefined) {
+      lastFrame = performance.now();
+      rideFrame = window.requestAnimationFrame(advanceGame);
+    }
+    recoverEngine();
   }
 
-  function trainArrived() {
-    setMoving(false);
-    if (mode === 'go') showAnimalMatch();
-    else buildMessage.textContent = 'You made it! Try a different track.';
-    if (soundsOn) audio.tone(660);
+  function pauseGame() {
+    window.cancelAnimationFrame(rideFrame);
+    rideFrame = undefined;
+    audio.stopAll();
+  }
+
+  function advanceGame(now) {
+    const elapsed = Math.min(150, Math.max(0, now - lastFrame));
+    lastFrame = now;
+    if (activity === 'ride') advanceRide(elapsed);
+    else if (activity === 'greeting') {
+      greeting.elapsed += elapsed;
+      if ((greeting.finished && greeting.elapsed >= 1800) || greeting.elapsed >= 6000) beginRide();
+    }
+    rideFrame = activity === 'ride' || activity === 'greeting'
+      ? window.requestAnimationFrame(advanceGame)
+      : undefined;
+  }
+
+  function advanceRide(elapsed) {
+    const duration = mode === 'go' ? (direction === 1 ? 3900 : 2600) : Math.max(1100, track.length * 10);
+    progress = Math.min(1, Math.max(0, progress + direction * elapsed / duration));
+    const reachedEnd = direction === 1 ? progress === 1 : progress === 0;
+    if (!reducedMotion.matches || reachedEnd) positionTrain();
+    if (!reachedEnd) return;
+
+    if (mode === 'go' && direction === 1) {
+      setActivity('match');
+      showAnimalMatch();
+      if (soundsOn) audio.play('arrival', 'feedback');
+    } else {
+      setDirection(-direction);
+    }
   }
 
   function showAnimalMatch() {
@@ -131,25 +165,38 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.1.0';
 
   function beginRide() {
     if (!track?.length) return;
-    if (progress === 1) progress = 0;
-    positionTrain();
+    if (progress === 0 || progress === 1) setDirection(progress === 0 ? 1 : -1);
+    greeting = undefined;
     animalPicker.hidden = true;
     if (!stationGreeting.hidden) {
       stationSign.textContent = stationFriend.name.toUpperCase();
       stationGreeting.hidden = true;
-      audio.stop('cue');
+      audio.stop('voice');
     }
-    setMoving(true);
+    setActivity('ride');
+    gameMessage.textContent = 'Chugga, chugga, choo-choo!';
     if (mode === 'build') buildMessage.textContent = 'Here we go! Choo-choo!';
+    resumeGame();
   }
 
   function toggleRide() {
-    if (!moving) {
+    if (activity === 'idle') {
+      if (soundsOn) audio.play('tap', 'feedback');
       beginRide();
       return;
     }
-    setMoving(false);
+    stopRide();
     if (mode === 'build') updateTrackControls();
+  }
+
+  function stopRide() {
+    setActivity('idle');
+    window.cancelAnimationFrame(rideFrame);
+    rideFrame = undefined;
+    greeting = undefined;
+    audio.stop('voice');
+    animalPicker.hidden = true;
+    gameMessage.textContent = 'Tap the train!';
   }
 
   function openMode(selectedMode) {
@@ -165,15 +212,15 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.1.0';
   }
 
   function resetGame() {
-    setMoving(false);
+    stopRide();
     audio.stopAll();
     progress = 0;
+    setDirection(1);
     pieces.length = 0;
     stationFriend = animals[0];
     stationAnimal.textContent = stationFriend.icon;
     stationSign.textContent = 'HELLO!';
     stationGreeting.hidden = true;
-    animalPicker.hidden = true;
     scene.classList.remove('whistling');
     layoutTrack();
     updateTrackControls();
@@ -190,8 +237,9 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.1.0';
   }
 
   function trackEdited() {
-    setMoving(false);
+    stopRide();
     progress = 0;
+    setDirection(1);
     layoutTrack();
     updateTrackControls();
   }
@@ -207,13 +255,14 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.1.0';
   goButton.addEventListener('click', toggleRide);
   train.addEventListener('click', toggleRide);
   document.querySelector('#whistle-button').addEventListener('click', () => {
-    if (soundsOn) audio.play('whistle');
+    if (soundsOn) audio.play('whistle', 'whistle');
     scene.classList.remove('whistling');
     void scene.offsetWidth;
     scene.classList.add('whistling');
   });
   animalButtons.forEach(button => {
     button.addEventListener('click', () => {
+      if (activity !== 'match') return;
       if (button.value !== stationFriend.name) {
         gameMessage.textContent = `Look for the ${stationFriend.name.toLowerCase()}!`;
         return;
@@ -222,8 +271,14 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.1.0';
       stationSign.textContent = 'ALL ABOARD!';
       stationGreeting.textContent = stationFriend.greeting;
       stationGreeting.hidden = false;
-      gameMessage.textContent = `${stationFriend.name} says hello! Go again?`;
-      if (soundsOn) audio.play(stationFriend.name.toLowerCase());
+      gameMessage.textContent = `${stationFriend.name} says hello!`;
+      setActivity('greeting');
+      const round = { elapsed: 0, finished: !soundsOn };
+      greeting = round;
+      if (soundsOn) {
+        audio.play(stationFriend.name.toLowerCase(), 'voice').then(() => { round.finished = true; });
+      }
+      resumeGame();
       goButton.focus();
     });
   });
@@ -232,7 +287,7 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.1.0';
       if (pieces.length >= pieceLimit) return;
       pieces.push(button.dataset.piece);
       trackEdited();
-      if (soundsOn) audio.tone(440 + pieces.length * 25);
+      if (soundsOn) audio.play('tap', 'feedback');
     });
   });
   rideButton.addEventListener('click', toggleRide);
@@ -250,16 +305,22 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.1.0';
     soundToggle.setAttribute('aria-label', soundsOn ? 'Turn sounds off' : 'Turn sounds on');
     soundIcon.textContent = soundsOn ? '🔊' : '🔇';
     if (soundsOn) {
-      if (moving && !reducedMotion.matches) audio.play('train', 'engine');
-      else audio.tone(520);
+      if (activity === 'ride') recoverEngine();
+      else audio.play('tap', 'feedback');
     } else {
       audio.stopAll();
     }
   });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) return;
-    if (moving) toggleRide();
-    audio.stopAll();
+    if (document.hidden) pauseGame();
+    else resumeGame();
+  });
+  window.addEventListener('pagehide', pauseGame);
+  window.addEventListener('pageshow', resumeGame);
+  window.addEventListener('focus', resumeGame);
+  document.addEventListener('click', recoverEngine, { capture: true });
+  navigator.audioSession?.addEventListener('statechange', () => {
+    if (navigator.audioSession.state !== 'interrupted') recoverEngine();
   });
 
   updateTrackControls();

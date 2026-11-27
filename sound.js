@@ -1,99 +1,83 @@
-export function createSound() {
-  const clips = new Map();
-  const playing = new Map();
-  let context;
+const assetVersion = new URL(import.meta.url).search;
 
-  function getContext() {
-    if (!context) {
-      // Use media playback in installed iOS apps, including when the ringer is muted.
-      if (navigator.audioSession) navigator.audioSession.type = 'playback';
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      context = new AudioContext();
-    }
-    if (context.state !== 'running') {
-      context.resume().catch(error => console.warn('Boo-baba audio could not resume:', error));
-    }
-    return context;
+export function createSound() {
+  const players = new Map();
+
+  function finish(player) {
+    const resolve = player.resolve;
+    player.resolve = undefined;
+    player.starting = undefined;
+    resolve?.();
   }
 
-  function loadClip(name) {
-    if (!clips.has(name)) {
-      const clip = fetch(`./audio/${name}.mp3`)
-        .then(response => {
-          if (!response.ok) throw new Error(`Audio returned HTTP ${response.status}`);
-          return response.arrayBuffer();
-        })
-        .then(data => context.decodeAudioData(data))
-        .catch(error => {
-          clips.delete(name);
-          throw error;
-        });
-      clips.set(name, clip);
+  function start(player) {
+    if (!player.resolve || player.starting || !player.media.paused) return;
+    const attempt = player.media.play();
+    player.starting = attempt;
+    attempt.then(() => {
+      if (player.starting === attempt) player.starting = undefined;
+    }, error => {
+      if (player.starting !== attempt) return;
+      player.starting = undefined;
+      // Keep the engine ready to try again after an interruption or the next tap.
+      const canRetry = error.name === 'NotAllowedError' || error.name === 'AbortError';
+      if (player.media.loop && canRetry) return;
+      if (!canRetry) player.name = undefined;
+      finish(player);
+    });
+  }
+
+  function getPlayer(channel) {
+    if (players.has(channel)) return players.get(channel);
+
+    // Reuse the media element so browsers can retain its permission to play.
+    const media = new Audio();
+    media.loop = channel === 'engine';
+    const player = { media };
+    players.set(channel, player);
+    media.addEventListener('ended', () => finish(player));
+    media.addEventListener('error', () => {
+      player.name = undefined;
+      finish(player);
+    });
+    if (media.loop) {
+      media.addEventListener('pause', () => {
+        if (!document.hidden && navigator.audioSession?.state !== 'interrupted') start(player);
+      });
     }
-    return clips.get(name);
+    return player;
   }
 
   function stop(channel) {
-    const pending = playing.get(channel);
-    playing.delete(channel);
-    pending?.source?.stop();
+    const player = players.get(channel);
+    if (!player) return;
+    finish(player);
+    player.media.pause();
+    if (player.media.currentTime) player.media.currentTime = 0;
   }
 
   function stopAll() {
-    for (const channel of playing.keys()) stop(channel);
+    for (const channel of players.keys()) stop(channel);
   }
 
-  function startSource(channel, pending, source, output = context.destination) {
-    source.connect(output);
-    source.onended = () => {
-      source.disconnect();
-      if (output !== context.destination) output.disconnect();
-      if (playing.get(channel) === pending) playing.delete(channel);
-    };
-    source.start();
-    pending.source = source;
-  }
-
-  async function play(name, channel = 'cue') {
+  function play(name, channel) {
+    const player = getPlayer(channel);
     stop(channel);
-    const pending = {};
-    playing.set(channel, pending);
-    try {
-      if (!getContext()) return;
-      const buffer = await loadClip(name);
-      if (playing.get(channel) !== pending) return;
-      const source = context.createBufferSource();
-      source.buffer = buffer;
-      source.loop = channel === 'engine';
-      startSource(channel, pending, source);
-    } catch (error) {
-      console.warn(`Boo-baba could not play ${name}:`, error);
-    } finally {
-      if (!pending.source && playing.get(channel) === pending) playing.delete(channel);
+    if (player.name !== name) {
+      player.media.src = `./audio/${name}.mp3${assetVersion}`;
+      player.name = name;
     }
+    return new Promise(resolve => {
+      player.resolve = resolve;
+      start(player);
+    });
   }
 
-  function tone(frequency) {
-    const channel = 'feedback';
-    stop(channel);
-    try {
-      if (!getContext()) return;
-      const source = context.createOscillator();
-      const gain = context.createGain();
-      const end = context.currentTime + 0.16;
-      source.frequency.value = frequency;
-      gain.gain.setValueAtTime(0.045, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, end);
-      gain.connect(context.destination);
-      const pending = {};
-      startSource(channel, pending, source, gain);
-      playing.set(channel, pending);
-      source.stop(end);
-    } catch (error) {
-      console.warn('Boo-baba feedback sound is unavailable:', error);
-    }
+  function loopEngine() {
+    const player = players.get('engine');
+    if (player?.resolve) start(player);
+    else play('train', 'engine');
   }
 
-  return { play, stop, stopAll, tone };
+  return { play, loopEngine, stop, stopAll };
 }
