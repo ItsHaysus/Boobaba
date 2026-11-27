@@ -217,57 +217,49 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   color: white;
   font-size: .69rem;
   font-weight: 900;
+  white-space: nowrap;
   transform: translateX(-50%);
 }
 .station-animal { position: relative; z-index: 2; margin-bottom: -2px; font-size: 2.1rem; }
+.station-greeting {
+  position: absolute;
+  z-index: 3;
+  right: calc(100% + 12px);
+  bottom: 69px;
+  width: max-content;
+  max-width: 145px;
+  padding: 8px 11px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 0 rgba(46, 91, 114, .18);
+  color: #28415c;
+  font-size: .9rem;
+  font-weight: 800;
+}
+.station-greeting::after {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  border: 7px solid transparent;
+  border-right: 0;
+  border-left-color: #fff;
+  content: "";
+}
 .track {
   position: absolute;
   z-index: 2;
-  right: -3%;
-  bottom: 58px;
-  left: -3%;
-  height: 50px;
-  overflow: hidden;
-}
-.track-ties {
-  position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(90deg, transparent 0 16px, #9b653a 16px 23px, transparent 23px 34px);
-  background-position: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-.track-rail {
-  position: absolute;
-  top: 9px;
-  right: 0;
-  left: 0;
-  height: 31px;
-  border-top: 7px solid #6e7781;
-  border-bottom: 7px solid #6e7781;
-}
-.scene.build-mode .track-ties, .scene.build-mode .track-rail { display: none; }
-.built-pieces { position: absolute; right: 0; bottom: 9px; left: 0; display: flex; align-items: flex-end; justify-content: center; }
-.track-piece {
-  width: 58px;
-  height: 33px;
-  flex: 0 0 58px;
-  border-top: 7px solid #6e7781;
-  border-bottom: 7px solid #6e7781;
-  background: repeating-linear-gradient(90deg, transparent 0 8px, #9b653a 8px 14px, transparent 14px 22px);
-  color: #4386a1;
-  text-align: center;
-  font-size: 1.15rem;
-  font-weight: 900;
-  line-height: 18px;
-}
-.track-piece.curve { transform: skewY(-11deg); border-radius: 0 13px 0 0; }
-.track-piece.bridge { height: 46px; border-top-width: 6px; border-bottom-width: 6px; }
 .train-button {
   position: absolute;
   z-index: 3;
-  bottom: 83px;
-  left: 8%;
-  width: 126px;
-  height: 98px;
+  top: calc(100% - 64px);
+  left: 70px;
+  width: 110px;
+  aspect-ratio: 441 / 327;
   display: grid;
   place-items: center;
   padding: 0;
@@ -276,13 +268,12 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   box-shadow: none;
   line-height: 1;
   cursor: pointer;
-  transition: left 3.8s linear, transform .2s;
+  transform: translate(-50%, -98%) rotate(var(--train-angle, 0rad));
+  transform-origin: 50% 98%;
 }
+.build-mode .train-button { width: 72px; }
+.train-button:disabled { cursor: default; }
 .train-button img { width: 100%; height: auto; object-fit: contain; filter: drop-shadow(0 4px 2px rgba(46, 91, 114, .18)); }
-.train-button.returning img { transform: scaleX(-1); }
-.train-button.moving { left: calc(100% - 135px); }
-.train-button.rolling { animation: train-bounce .28s ease-in-out infinite alternate; }
-@keyframes train-bounce { to { transform: translateY(-4px) rotate(-1deg); } }
 .flowers { position: absolute; right: 0; bottom: 8px; left: 0; overflow: hidden; color: #539c68; text-align: center; white-space: nowrap; font-size: 1.3rem; }
 
 .game-controls { text-align: center; }
@@ -389,8 +380,6 @@ footer span { padding: 0 4px; }
   .welcome-art::after { background: #25483e; }
   .scene { background: linear-gradient(180deg, #233f62 0%, #415d78 70%, #315447 70%); }
   .flowers { color: #a0d3a7; }
-  .track-rail, .track-piece { border-color: #a0aab6; }
-  .track-piece { color: #c0ebfd; }
 }
 
 @media (max-height: 650px) and (min-width: 600px) {
@@ -484,11 +473,6 @@ footer span { padding: 0 4px; }
 .installed .heading-spacer { width: 44px; }
 .installed .scene { height: auto; min-height: 0; }
 .installed .station { bottom: 76px; }
-.installed .track { bottom: 41px; }
-.installed .build-mode .track { overflow: visible; }
-.installed .built-pieces { left: 4%; right: 4%; }
-.installed .train-button { bottom: 66px; }
-.installed .track-piece { flex: 1 1 0; min-width: 0; }
 .installed .game-controls {
   display: flex;
   flex-direction: column;
@@ -524,6 +508,5 @@ footer span { padding: 0 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene.whistling .train-button::after { animation: none !important; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

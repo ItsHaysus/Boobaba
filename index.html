@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#e9f7ff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131f2e" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A gentle little train game for curious toddlers.">
-  <meta name="pwa-version" content="1.0.7">
+  <meta name="pwa-version" content="1.1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Boo-baba!">
@@ -16,7 +16,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=1.0.7">
+  <link rel="stylesheet" href="./styles.css?v=1.1.0">
   <script>
     const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     if (localPreview || navigator.standalone || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) {
@@ -88,12 +88,9 @@
           <div class="station" id="station" aria-live="polite">
             <span class="station-sign" id="station-sign">HELLO!</span>
             <span class="station-animal" id="station-animal" aria-hidden="true">🐻</span>
+            <span class="station-greeting" id="station-greeting" hidden></span>
           </div>
-          <div class="track" id="track" aria-hidden="true">
-            <div class="track-ties"></div>
-            <div class="track-rail"></div>
-            <div class="built-pieces" id="built-pieces"></div>
-          </div>
+          <canvas class="track" id="track" aria-hidden="true"></canvas>
           <button class="train-button" id="train-button" type="button" aria-label="Start the train">
             <img src="./train-transparent.png" alt="" draggable="false">
           </button>
@@ -135,7 +132,7 @@
       <span id="version-watermark" class="version-watermark" aria-label="App version"></span>
     </footer>
   </div>
-  <script src="./app.js?v=1.0.7" defer></script>
+  <script type="module" src="./app.js?v=1.1.0"></script>
   <script>
     (() => {
       const version = document.querySelector('meta[name="pwa-version"]').content;

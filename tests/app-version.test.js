@@ -4,8 +4,9 @@ import test from 'node:test';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
-const [html, worker, manifestText, packageText] = await Promise.all([
+const [html, app, worker, manifestText, packageText] = await Promise.all([
   read('index.html'),
+  read('app.js'),
   read('service-worker.js'),
   read('manifest.webmanifest'),
   read('package.json'),
@@ -20,6 +21,10 @@ test('release version is consistent across the PWA shell and watermark', () => {
 
   for (const asset of ['styles.css', 'app.js']) {
     assert.ok(html.includes(`./${asset}?v=${version}`));
+    assert.ok(worker.includes(`./${asset}?v=${version}`));
+  }
+  for (const asset of ['track.js', 'sound.js']) {
+    assert.ok(app.includes(`./${asset}?v=${version}`));
     assert.ok(worker.includes(`./${asset}?v=${version}`));
   }
 });

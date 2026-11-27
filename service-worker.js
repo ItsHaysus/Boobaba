@@ -4,14 +4,24 @@ const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const SHELL = [
   './',
   './index.html',
-  './styles.css?v=1.0.7',
-  './app.js?v=1.0.7',
+  './styles.css?v=1.1.0',
+  './app.js?v=1.1.0',
+  './track.js?v=1.1.0',
+  './sound.js?v=1.1.0',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
   './icon-180.png',
   './train-transparent.png',
+  './audio/train.mp3',
+  './audio/whistle.mp3',
+  './audio/bear.mp3',
+  './audio/rabbit.mp3',
+  './audio/fox.mp3',
+  './audio/panda.mp3',
+  './audio/frog.mp3',
+  './audio/cat.mp3',
 ];
 
 self.addEventListener('install', event => {
