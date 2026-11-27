@@ -1,6 +1,108 @@
 const assetVersion = new URL(import.meta.url).search;
+const clips = ['train', 'whistle', 'tap', 'arrival', 'bear', 'rabbit', 'fox', 'panda', 'frog', 'cat'];
 
 export function createSound() {
+  const AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+  if (!AudioContext) return createMediaSound();
+
+  const context = new AudioContext({ latencyHint: 'interactive' });
+  const buffers = new Map();
+  const players = new Map();
+
+  function loadBuffer(name) {
+    if (!buffers.has(name)) {
+      const buffer = fetch(`./audio/${name}.mp3${assetVersion}`)
+        .then(response => {
+          if (!response.ok) throw new Error(`Audio request failed: ${response.status}`);
+          return response.arrayBuffer();
+        })
+        .then(data => context.decodeAudioData(data));
+      buffers.set(name, buffer);
+    }
+    return buffers.get(name);
+  }
+
+  for (const clip of clips) {
+    loadBuffer(clip).catch(error => {
+      console.error(`Unable to preload audio clip "${clip}".`, error);
+      buffers.delete(clip);
+    });
+  }
+
+  function getPlayer(channel) {
+    if (!players.has(channel)) players.set(channel, { loop: channel === 'engine', token: 0 });
+    return players.get(channel);
+  }
+
+  function finish(player) {
+    const resolve = player.resolve;
+    player.resolve = undefined;
+    player.token++;
+    player.source?.disconnect();
+    player.source = undefined;
+    resolve?.();
+  }
+
+  function resumeContext() {
+    return context.state === 'running' ? Promise.resolve() : context.resume();
+  }
+
+  function stop(channel) {
+    const player = players.get(channel);
+    if (!player) return;
+    if (player.source) {
+      player.source.onended = null;
+      player.source.stop();
+    }
+    finish(player);
+  }
+
+  function stopAll() {
+    for (const channel of players.keys()) stop(channel);
+  }
+
+  function play(name, channel) {
+    const player = getPlayer(channel);
+    stop(channel);
+    const token = player.token;
+    player.resolve = undefined;
+    return new Promise(resolve => {
+      player.resolve = resolve;
+      Promise.all([resumeContext(), loadBuffer(name)]).then(([, buffer]) => {
+        if (player.token !== token || !player.resolve) return;
+        const source = context.createBufferSource();
+        source.buffer = buffer;
+        source.loop = player.loop;
+        source.connect(context.destination);
+        player.source = source;
+        source.onended = () => {
+          if (player.source !== source || player.token !== token) return;
+          source.disconnect();
+          player.source = undefined;
+          finish(player);
+        };
+        source.start();
+      }).catch(error => {
+        if (player.token !== token || !player.resolve) return;
+        console.error(`Unable to play audio clip "${name}".`, error);
+        finish(player);
+      });
+    });
+  }
+
+  function loopEngine() {
+    const player = players.get('engine');
+    if (player?.resolve) {
+      resumeContext().catch(error => console.error('Unable to resume audio playback.', error));
+    } else {
+      play('train', 'engine');
+    }
+  }
+
+  return { play, loopEngine, stop, stopAll };
+}
+
+function createMediaSound() {
   const players = new Map();
 
   function finish(player) {

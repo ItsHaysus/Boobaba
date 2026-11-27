@@ -4,6 +4,8 @@ import { createSound } from '../sound.js';
 
 function mockAudio(t) {
   const instances = [];
+  const previousAudioContext = globalThis.AudioContext;
+  const previousWebkitAudioContext = globalThis.webkitAudioContext;
   class MockAudio extends EventTarget {
     paused = true;
     currentTime = 0;
@@ -30,6 +32,8 @@ function mockAudio(t) {
   }
 
   globalThis.Audio = MockAudio;
+  delete globalThis.AudioContext;
+  delete globalThis.webkitAudioContext;
   globalThis.document = { hidden: false };
   if (!globalThis.navigator) {
     globalThis.navigator = {};
@@ -38,8 +42,61 @@ function mockAudio(t) {
   t.after(() => {
     delete globalThis.Audio;
     delete globalThis.document;
+    if (previousAudioContext) globalThis.AudioContext = previousAudioContext;
+    if (previousWebkitAudioContext) globalThis.webkitAudioContext = previousWebkitAudioContext;
   });
   return instances;
+}
+
+function mockWebAudio(t) {
+  const contexts = [];
+  const requests = [];
+  const previousAudioContext = globalThis.AudioContext;
+  const previousFetch = globalThis.fetch;
+  class MockSource {
+    connect() {}
+    disconnect() {}
+    start() { this.started = true; }
+    stop() { this.stopped = true; }
+  }
+  class MockAudioContext {
+    state = 'suspended';
+    destination = {};
+    sources = [];
+    resumeCalls = 0;
+
+    constructor() {
+      contexts.push(this);
+    }
+
+    resume() {
+      this.resumeCalls++;
+      this.state = 'running';
+      return Promise.resolve();
+    }
+
+    decodeAudioData(data) {
+      return Promise.resolve({ byteLength: data.byteLength });
+    }
+
+    createBufferSource() {
+      const source = new MockSource();
+      this.sources.push(source);
+      return source;
+    }
+  }
+
+  globalThis.AudioContext = MockAudioContext;
+  globalThis.fetch = async url => {
+    requests.push(url);
+    return { ok: true, arrayBuffer: async () => new ArrayBuffer(16) };
+  };
+  t.after(() => {
+    if (previousAudioContext) globalThis.AudioContext = previousAudioContext;
+    else delete globalThis.AudioContext;
+    globalThis.fetch = previousFetch;
+  });
+  return { contexts, requests };
 }
 
 test('an interrupted engine can retry on the same element and stays quiet after Stop', async t => {
@@ -69,16 +126,39 @@ test('an interrupted engine can retry on the same element and stays quiet after 
   assert.equal(instances.length, 1);
 });
 
-test('the whistle plays once on its own sound channel', async t => {
-  const instances = mockAudio(t);
+test('preloaded Web Audio plays the whistle once', async t => {
+  const { contexts, requests } = mockWebAudio(t);
   const sound = createSound();
   const playback = sound.play('whistle', 'whistle');
-  const [whistle] = instances;
+  await new Promise(resolve => setImmediate(resolve));
+  const [context] = contexts;
+  const [whistle] = context.sources;
 
-  assert.match(whistle.src, /whistle\.mp3/);
+  assert.ok(requests.some(url => url.includes('whistle.mp3')));
   assert.equal(whistle.loop, false);
-  whistle.dispatchEvent(new Event('ended'));
+  assert.equal(whistle.started, true);
+  whistle.onended();
   await playback;
+});
+
+test('the engine loops on one Web Audio source and resumes after interruption', async t => {
+  const { contexts } = mockWebAudio(t);
+  const sound = createSound();
+  const playback = sound.play('train', 'engine');
+  await new Promise(resolve => setImmediate(resolve));
+  const [context] = contexts;
+  const [engine] = context.sources;
+
+  assert.equal(engine.loop, true);
+  context.state = 'suspended';
+  sound.loopEngine();
+  await Promise.resolve();
+  assert.equal(context.resumeCalls, 2);
+  assert.equal(context.sources.length, 1);
+
+  sound.stopAll();
+  await playback;
+  assert.equal(engine.stopped, true);
 });
 
 test('a greeting settles when it finishes, is muted, or cannot play', async t => {

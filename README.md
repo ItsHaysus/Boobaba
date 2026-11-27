@@ -29,7 +29,7 @@ Service workers require HTTPS or localhost. On iPhone or iPad, open the hosted s
 
 After the first successful online load, the service worker caches the app shell for offline use. It checks for updates on launch and when the app returns to the foreground. An update activates immediately, removes the previous Boo-baba! app cache, and reloads the page; the PWA does not need to be reinstalled. The small version watermark in the footer confirms which release is running. The hosting site must publish the new files for an update to become available.
 
-The app version is `1.2.3`. When publishing a change, increment the version in `package.json` and the `pwa-version` meta tag in `index.html`. Update the `?v=` values in `index.html`, the `app.js` imports, and the service-worker app shell. Keep those values identical so browsers fetch the new files and the worker creates a fresh cache. The version test checks that these values stay aligned.
+The app version is `1.2.4`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. When publishing a change, increment the version in `package.json` and the `pwa-version` meta tag in `index.html`. Update the `?v=` values in `index.html`, the `app.js` imports, and the service-worker app shell. Keep those values identical so browsers fetch the new files and the worker creates a fresh cache. The version test checks that these values stay aligned.
 
 The versioned service-worker URL and asset URLs help avoid stale files in browser and hosting caches. Keep the package, page, and worker versions in sync.
 

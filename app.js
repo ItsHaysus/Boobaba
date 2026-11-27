@@ -1,5 +1,5 @@
-import { createSound } from './sound.js?v=1.2.3';
-import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.3';
+import { createSound } from './sound.js?v=1.2.4';
+import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.4';
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
