@@ -34,6 +34,9 @@ test('PWA name and install icons reference the new branded assets', async () => 
   assert.equal(manifest.short_name, 'Boo-baba!');
   assert.ok(html.includes('<title>Boo-baba! — Little Train Play</title>'));
   assert.ok(html.includes('<span>Boo-baba!</span>'));
+  assert.ok(html.includes('id="welcome-train" type="button" aria-label="Hear the train go choo-choo"'));
+  assert.ok(app.includes("document.querySelector('#welcome-train').addEventListener('click'"));
+  assert.ok(app.includes("audio.play('train', 'feedback')"));
   const iconPaths = manifest.icons.map(icon => icon.src);
   assert.ok(iconPaths.includes('./icon.svg'));
   assert.ok(iconPaths.includes('./icon-192.png'));
