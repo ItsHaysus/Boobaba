@@ -381,7 +381,12 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
 .wash-mode .station,
 .wash-mode .track,
 .wash-mode .flowers { display: none; }
-.wash-mode .train-button { width: 145px; pointer-events: none; }
+.wash-mode .train-button {
+  width: 145px;
+  pointer-events: none;
+  --sponge-x: 50%;
+  --sponge-y: 50%;
+}
 .wash-mode.scrub-selected { touch-action: none; cursor: grab; }
 .wash-mode.scrubbing { cursor: grabbing; }
 .train-dirt { display: none; }
@@ -447,13 +452,27 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   filter: brightness(.84) saturate(1.2) drop-shadow(0 4px 2px rgba(46, 91, 114, .18));
   transition: none;
 }
-.wash-mode.scrubbing .wash-sponge {
+.wash-mode.scrub-selected .wash-sponge {
   position: absolute;
   top: var(--sponge-y);
   left: var(--sponge-x);
   display: block;
-  transform: translate(-50%, -50%);
-  font-size: 1.85rem;
+  width: 54px;
+  height: 42px;
+  border: 2px solid #a95f1b;
+  border-radius: 35% 31% 37% 34% / 39% 36% 41% 36%;
+  background:
+    radial-gradient(ellipse at 18% 24%, #a96222 0 2px, transparent 2.5px),
+    radial-gradient(ellipse at 48% 18%, #a96222 0 2px, transparent 2.5px),
+    radial-gradient(ellipse at 76% 29%, #a96222 0 2px, transparent 2.5px),
+    radial-gradient(ellipse at 31% 55%, #a96222 0 2px, transparent 2.5px),
+    radial-gradient(ellipse at 64% 57%, #a96222 0 2px, transparent 2.5px),
+    radial-gradient(ellipse at 22% 81%, #a96222 0 2px, transparent 2.5px),
+    radial-gradient(ellipse at 78% 82%, #a96222 0 2px, transparent 2.5px),
+    linear-gradient(145deg, #ffe47a 0%, #ffc448 52%, #ef9b27 100%);
+  box-shadow: inset 0 2px 2px rgba(255, 255, 255, .7), inset 0 -3px 2px rgba(169, 95, 27, .3), 0 3px 4px rgba(35, 54, 35, .4);
+  transform: translate(-50%, -50%) rotate(-18deg);
+  opacity: 1;
 }
 .wash-tool[aria-pressed="true"] {
   box-shadow: inset 0 0 0 3px #258ba9;

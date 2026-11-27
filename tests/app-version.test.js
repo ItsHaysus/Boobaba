@@ -48,6 +48,7 @@ test('PWA name and install icons reference the new branded assets', async () => 
   assert.ok(app.includes("scene.style.setProperty('--wash-cleanliness'"));
   assert.ok(html.includes('id="wash-bubbles"'));
   assert.ok(styles.includes('.wash-mode.wash-wet .train-wet'));
+  assert.ok(styles.includes('.wash-mode.scrub-selected .wash-sponge'));
   assert.ok(styles.includes('.wash-mode.wash-clean .train-button::after'));
   assert.ok(app.includes("welcomeTrain.classList.add('animating')"));
   assert.ok(styles.includes('.welcome-train-button.animating .welcome-train'));

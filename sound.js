@@ -148,11 +148,6 @@ function createMediaSound() {
       player.name = undefined;
       finish(player);
     });
-    if (media.loop) {
-      media.addEventListener('pause', () => {
-        if (!document.hidden && navigator.audioSession?.state !== 'interrupted') start(player);
-      });
-    }
     return player;
   }
 

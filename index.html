@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#e9f7ff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131f2e" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A gentle little train game for curious toddlers.">
-  <meta name="pwa-version" content="1.2.9">
+  <meta name="pwa-version" content="1.2.13">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Boo-baba!">
@@ -16,7 +16,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=1.2.9">
+  <link rel="stylesheet" href="./styles.css?v=1.2.13">
   <script>
     const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     if (localPreview || navigator.standalone || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) {
@@ -105,7 +105,7 @@
               <span></span><span></span><span></span><span></span><span></span>
             </span>
             <span class="train-wet" aria-hidden="true">💧</span>
-            <span class="wash-sponge" aria-hidden="true">🧽</span>
+            <span class="wash-sponge" aria-hidden="true"></span>
           </button>
           <div class="flowers" aria-hidden="true">🌼　🌷　🌼　🌱　🌷　🌼</div>
         </div>
@@ -160,7 +160,7 @@
       <span id="version-watermark" class="version-watermark" aria-label="App version"></span>
     </footer>
   </div>
-  <script type="module" src="./app.js?v=1.2.9"></script>
+  <script type="module" src="./app.js?v=1.2.13"></script>
   <script>
     (() => {
       const version = document.querySelector('meta[name="pwa-version"]').content;

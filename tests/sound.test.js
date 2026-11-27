@@ -99,7 +99,7 @@ function mockWebAudio(t) {
   return { contexts, requests };
 }
 
-test('an interrupted engine can retry on the same element and stays quiet after Stop', async t => {
+test('a paused engine waits for explicit recovery and stays quiet after Stop', async t => {
   const instances = mockAudio(t);
   const sound = createSound();
   sound.loopEngine();
@@ -110,10 +110,13 @@ test('an interrupted engine can retry on the same element and stays quiet after 
 
   engine.blocked = true;
   engine.pause();
+  assert.equal(engine.attempts, 1);
+  sound.loopEngine();
   assert.equal(engine.attempts, 2);
   await Promise.resolve();
   engine.blocked = false;
   sound.loopEngine();
+  await Promise.resolve();
   await Promise.resolve();
   assert.equal(engine.paused, false);
   assert.equal(instances.length, 1);
@@ -123,6 +126,7 @@ test('an interrupted engine can retry on the same element and stays quiet after 
   assert.equal(engine.attempts, 3);
   sound.loopEngine();
   assert.equal(engine.paused, false);
+  assert.equal(engine.attempts, 4);
   assert.equal(instances.length, 1);
 });
 

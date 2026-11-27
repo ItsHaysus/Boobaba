@@ -1,5 +1,5 @@
-import { createSound } from './sound.js?v=1.2.9';
-import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.9';
+import { createSound } from './sound.js?v=1.2.13';
+import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
@@ -57,6 +57,7 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.9';
   const audio = createSound();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const portrait = window.matchMedia('(orientation: portrait)');
+  let appFocused = document.hasFocus();
   let mode = 'go';
   let activity = 'idle';
   let soundsOn = true;
@@ -116,13 +117,13 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.9';
   }
 
   function recoverEngine() {
-    if (activity === 'ride' && soundsOn && !reducedMotion.matches && !document.hidden) {
+    if (activity === 'ride' && soundsOn && !reducedMotion.matches && appFocused && !document.hidden) {
       audio.loopEngine();
     }
   }
 
   function resumeGame() {
-    if (document.hidden || (activity !== 'ride' && activity !== 'greeting')) return;
+    if (!appFocused || document.hidden || (activity !== 'ride' && activity !== 'greeting')) return;
     if (rideFrame === undefined) {
       lastFrame = performance.now();
       rideFrame = window.requestAnimationFrame(advanceGame);
@@ -442,15 +443,37 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.9';
     }
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) pauseGame();
-    else resumeGame();
+    if (document.hidden || !document.hasFocus()) {
+      appFocused = false;
+      pauseGame();
+    } else {
+      appFocused = true;
+      resumeGame();
+    }
   });
-  window.addEventListener('pagehide', pauseGame);
-  window.addEventListener('pageshow', resumeGame);
-  window.addEventListener('focus', resumeGame);
+  window.addEventListener('blur', () => {
+    appFocused = false;
+    pauseGame();
+  });
+  window.addEventListener('pagehide', () => {
+    appFocused = false;
+    pauseGame();
+  });
+  window.addEventListener('pageshow', () => {
+    appFocused = !document.hidden && document.hasFocus();
+    if (appFocused) resumeGame();
+  });
+  window.addEventListener('focus', () => {
+    appFocused = true;
+    resumeGame();
+  });
   document.addEventListener('click', recoverEngine, { capture: true });
   navigator.audioSession?.addEventListener('statechange', () => {
-    if (navigator.audioSession.state !== 'interrupted') recoverEngine();
+    if (navigator.audioSession.state === 'interrupted') pauseGame();
+    else {
+      appFocused = !document.hidden && document.hasFocus();
+      if (appFocused) resumeGame();
+    }
   });
 
   updateTrackControls();
