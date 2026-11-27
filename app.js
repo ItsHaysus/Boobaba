@@ -1,5 +1,5 @@
-import { createSound } from './sound.js?v=1.2.5';
-import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.5';
+import { createSound } from './sound.js?v=1.2.8';
+import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.8';
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
@@ -17,12 +17,14 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.5';
   const gameScreen = document.querySelector('#game-screen');
   const goControls = document.querySelector('#go-controls');
   const buildControls = document.querySelector('#build-controls');
+  const washControls = document.querySelector('#wash-controls');
   const train = document.querySelector('#train-button');
   const goButton = document.querySelector('#go-button');
   const goLabel = document.querySelector('#go-label');
   const gameTitle = document.querySelector('#game-title');
   const gameMessage = document.querySelector('#game-message');
   const buildMessage = document.querySelector('#build-message');
+  const washMessage = document.querySelector('#wash-message');
   const rideButton = document.querySelector('#ride-button');
   const rideLabel = document.querySelector('#ride-label');
   const undoButton = document.querySelector('#undo-button');
@@ -38,6 +40,7 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.5';
   const animalPicker = document.querySelector('#animal-picker');
   const animalButtons = [...animalPicker.querySelectorAll('button')];
   const pieceButtons = [...document.querySelectorAll('[data-piece]')];
+  const washToolButtons = [...document.querySelectorAll('[data-wash-tool]')];
   const animals = [
     { name: 'Bear', icon: '🐻', greeting: "Hello! I'm Bear." },
     { name: 'Rabbit', icon: '🐰', greeting: "Hi there! I'm Rabbit." },
@@ -48,6 +51,7 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.5';
   ];
   const pieces = [];
   const pieceLimit = 8;
+  const washStepLimit = 6;
   const audio = createSound();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let mode = 'go';
@@ -60,9 +64,17 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.5';
   let greeting;
   let rideFrame;
   let welcomeAnimationFrame;
+  let washAnimationFrame;
+  let washSteps = 0;
   let lastFrame;
 
   function positionTrain() {
+    if (mode === 'wash') {
+      train.style.left = `${scene.clientWidth / 2}px`;
+      train.style.top = `${scene.clientHeight * 0.72}px`;
+      train.style.setProperty('--train-angle', '0rad');
+      return;
+    }
     const { x, y, angle } = trainPosition(track, progress);
     train.style.left = `${x}px`;
     train.style.top = `${y}px`;
@@ -76,7 +88,7 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.5';
     const scale = window.devicePixelRatio || 1;
     trackCanvas.width = Math.round(width * scale);
     trackCanvas.height = Math.round(height * scale);
-    if (trackContext) {
+    if (trackContext && mode !== 'wash') {
       trackContext.setTransform(scale, 0, 0, scale, 0, 0);
       drawTrack(trackContext, track);
     }
@@ -207,10 +219,13 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.5';
     homeScreen.hidden = true;
     gameScreen.hidden = false;
     const isBuild = mode === 'build';
+    const isWash = mode === 'wash';
     scene.classList.toggle('build-mode', isBuild);
-    goControls.hidden = isBuild;
+    scene.classList.toggle('wash-mode', isWash);
+    goControls.hidden = isBuild || isWash;
     buildControls.hidden = !isBuild;
-    gameTitle.textContent = isBuild ? 'Build a track' : 'Tap to go!';
+    washControls.hidden = !isWash;
+    gameTitle.textContent = isBuild ? 'Build a track' : isWash ? 'Train Wash!' : 'Tap to go!';
     resetGame();
   }
 
@@ -225,6 +240,12 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.5';
     stationSign.textContent = 'HELLO!';
     stationGreeting.hidden = true;
     scene.classList.remove('whistling');
+    scene.classList.remove('washing-bubbles', 'washing-scrub', 'washing-rinse', 'wash-clean');
+    window.cancelAnimationFrame(washAnimationFrame);
+    washAnimationFrame = undefined;
+    washSteps = 0;
+    scene.style.setProperty('--wash-cleanliness', '0');
+    washMessage.textContent = 'Tap bubbles, scrub, and rinse!';
     layoutTrack();
     updateTrackControls();
   }
@@ -232,11 +253,28 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.5';
   function updateTrackControls() {
     const count = pieces.length;
     rideButton.disabled = undoButton.disabled = clearButton.disabled = count === 0;
-    train.disabled = mode === 'build' && count === 0;
+    train.disabled = mode === 'wash' || (mode === 'build' && count === 0);
+    train.setAttribute('aria-label', mode === 'wash' ? 'Train being washed' : activity !== 'idle' ? 'Stop the train' : 'Start the train');
     pieceButtons.forEach(button => { button.disabled = count === pieceLimit; });
     buildMessage.textContent = count
       ? `${count} of ${pieceLimit} pieces. ${count === pieceLimit ? 'Ready to ride!' : 'Add more or ride!'}`
       : 'Tap a piece to start your track!';
+  }
+
+  function washTrain(tool) {
+    if (washSteps === washStepLimit) washSteps = 0;
+    washSteps++;
+    scene.style.setProperty('--wash-cleanliness', String(washSteps / washStepLimit));
+    scene.classList.remove('washing-bubbles', 'washing-scrub', 'washing-rinse', 'wash-clean');
+    window.cancelAnimationFrame(washAnimationFrame);
+    washAnimationFrame = window.requestAnimationFrame(() => {
+      scene.classList.add(`washing-${tool}`);
+      if (washSteps === washStepLimit) scene.classList.add('wash-clean');
+    });
+    washMessage.textContent = washSteps === washStepLimit
+      ? 'All clean! Tap a tool to wash again!'
+      : 'Keep washing the train!';
+    if (soundsOn) audio.play(washSteps === washStepLimit ? 'arrival' : 'tap', 'feedback');
   }
 
   function trackEdited() {
@@ -301,6 +339,9 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.5';
       trackEdited();
       if (soundsOn) audio.play('tap', 'feedback');
     });
+  });
+  washToolButtons.forEach(button => {
+    button.addEventListener('click', () => washTrain(button.dataset.washTool));
   });
   rideButton.addEventListener('click', toggleRide);
   undoButton.addEventListener('click', () => {

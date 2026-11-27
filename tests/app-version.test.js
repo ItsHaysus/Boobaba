@@ -37,7 +37,17 @@ test('PWA name and install icons reference the new branded assets', async () => 
   assert.ok(html.includes('<title>Boo-baba! — Little Train Play</title>'));
   assert.ok(html.includes('<span>Boo-baba!</span>'));
   assert.ok(html.includes('id="welcome-train" type="button" aria-label="Play the train whistle"'));
+  assert.ok(html.includes('<h1 class="visually-hidden" id="game-title">'));
+  assert.ok(styles.includes('.visually-hidden'));
+  assert.ok(html.includes('data-mode="wash"'));
+  assert.ok(html.includes('data-wash-tool="bubbles"'));
+  assert.ok(html.includes('data-wash-tool="scrub"'));
+  assert.ok(html.includes('data-wash-tool="rinse"'));
   assert.ok(app.includes("audio.play('whistle', 'whistle')"));
+  assert.ok(app.includes('const washStepLimit = 6'));
+  assert.ok(app.includes("scene.style.setProperty('--wash-cleanliness'"));
+  assert.ok(styles.includes('.scene.wash-mode.washing-bubbles::after'));
+  assert.ok(styles.includes('.wash-mode.wash-clean .train-button::after'));
   assert.ok(app.includes("welcomeTrain.classList.add('animating')"));
   assert.ok(styles.includes('.welcome-train-button.animating .welcome-train'));
   assert.ok(sound.includes("session.type = 'playback'"));

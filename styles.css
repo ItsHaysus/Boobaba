@@ -26,6 +26,15 @@ body {
 button { font: inherit; }
 button:focus-visible, a:focus-visible { outline: 4px solid #e99745; outline-offset: 3px; }
 [hidden] { display: none !important; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 .app {
   width: min(100%, 900px);
@@ -176,18 +185,26 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   cursor: pointer;
   transition: transform .12s, box-shadow .12s;
 }
-.mode-card:active, .big-button:active, .piece-button:active, .small-play-button:active { transform: translateY(3px); box-shadow: none; }
+.mode-card:active, .big-button:active, .piece-button:active, .wash-tool:active, .small-play-button:active { transform: translateY(3px); box-shadow: none; }
 .go-card { background: #fff0be; }
 .build-card { background: #d7f4e4; }
+.wash-card { background: #d9f3ff; }
 .mode-art { font-size: 2.8rem; line-height: 1.1; }
 .mode-art img { width: 70px; height: 54px; object-fit: contain; vertical-align: middle; }
 .mode-name { font-size: clamp(1.05rem, 4vw, 1.25rem); font-weight: 900; }
 .mode-hint { color: #607789; font-size: .78rem; }
 .mode-arrow { position: absolute; top: 10px; right: 15px; color: rgba(40, 85, 110, .4); font-size: 1.7rem; }
 
-.game-screen { max-width: 760px; margin: auto; padding: 4px 0 16px; }
-.game-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 12px; }
-.game-heading h1 { font-size: clamp(1.45rem, 6vw, 2rem); text-align: center; }
+.game-screen { position: relative; max-width: 760px; margin: auto; padding: 4px 0 16px; }
+.game-heading {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  display: flex;
+  pointer-events: none;
+}
+.game-heading .back-button { pointer-events: auto; }
 .back-button {
   flex: 0 0 52px;
   width: 52px;
@@ -201,7 +218,6 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   line-height: 1;
   cursor: pointer;
 }
-.heading-spacer { width: 52px; }
 
 .scene {
   position: relative;
@@ -344,6 +360,101 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   to { transform: translate(calc(var(--steam-drift, -28px) - 50%), -32px) scale(1.35); opacity: 0; }
 }
 .flowers { position: absolute; right: 0; bottom: 8px; left: 0; overflow: hidden; color: #539c68; text-align: center; white-space: nowrap; font-size: 1.3rem; }
+.scene.wash-mode {
+  background: linear-gradient(180deg, #c7f0ff 0 62%, #9ed5e4 62% 66%, #a8e7ba 66%);
+}
+.scene.wash-mode::before {
+  position: absolute;
+  z-index: 0;
+  top: 10%;
+  left: 50%;
+  width: 58%;
+  height: 58%;
+  border: 12px solid #62bfd8;
+  border-bottom: 0;
+  border-radius: 100px 100px 0 0;
+  content: "";
+  transform: translateX(-50%);
+}
+.scene.wash-mode::after {
+  position: absolute;
+  z-index: 4;
+  top: 9%;
+  left: 50%;
+  pointer-events: none;
+  font-size: 2rem;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+.wash-mode .sun,
+.wash-mode .scene-cloud,
+.wash-mode .station,
+.wash-mode .track,
+.wash-mode .flowers { display: none; }
+.wash-mode .train-button { width: 145px; }
+.train-dirt { display: none; }
+.wash-mode .train-dirt {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  opacity: calc(1 - var(--wash-cleanliness, 0));
+  transition: opacity .3s ease;
+}
+.train-dirt span {
+  position: absolute;
+  width: 13%;
+  height: 8%;
+  border-radius: 50%;
+  background: #815333;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .4);
+}
+.train-dirt span:nth-child(1) { top: 31%; left: 31%; }
+.train-dirt span:nth-child(2) { top: 43%; left: 54%; }
+.train-dirt span:nth-child(3) { top: 58%; left: 38%; }
+.train-dirt span:nth-child(4) { top: 28%; left: 68%; }
+.train-dirt span:nth-child(5) { top: 60%; left: 72%; }
+.wash-mode.washing-bubbles::after {
+  content: "🫧 🫧";
+  animation: wash-bubbles .9s ease-out both;
+}
+.wash-mode.washing-scrub::after {
+  content: "🧽";
+  animation: wash-scrub .65s ease-in-out both;
+}
+.wash-mode.washing-rinse::after {
+  content: "💦";
+  animation: wash-rinse .8s ease-out both;
+}
+.wash-mode.wash-clean .train-button::after {
+  position: absolute;
+  top: -8%;
+  right: 2%;
+  pointer-events: none;
+  content: "✨";
+  font-size: 2rem;
+  animation: wash-shine .9s ease-out both;
+}
+@keyframes wash-bubbles {
+  0% { transform: translate(-50%, 28px) scale(.5); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(-50%, -28px) scale(1.2); opacity: 0; }
+}
+@keyframes wash-scrub {
+  0%, 100% { transform: translateX(-50%) rotate(0); opacity: 0; }
+  20%, 80% { opacity: 1; }
+  50% { transform: translateX(-50%) rotate(24deg) scale(1.1); }
+}
+@keyframes wash-rinse {
+  0% { transform: translate(-50%, -26px) scale(.7); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(-50%, 30px) scale(1.25); opacity: 0; }
+}
+@keyframes wash-shine {
+  0% { transform: scale(.4) rotate(-20deg); opacity: 0; }
+  35% { transform: scale(1.2) rotate(12deg); opacity: 1; }
+  100% { transform: scale(.8) rotate(35deg); opacity: 0; }
+}
 
 .game-controls { text-align: center; }
 .game-message { min-height: 26px; margin: 12px 0 8px; color: #527187; font-size: 1rem; font-weight: 800; }
@@ -403,6 +514,27 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   transition: transform .12s, box-shadow .12s;
 }
 .piece-button span:first-child { color: #8c6448; font-size: 1.8rem; line-height: 1; }
+.wash-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.wash-tool {
+  min-width: 0;
+  min-height: 76px;
+  padding: 6px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 4px 0 #d8eaf1;
+  color: #45677e;
+  font-size: .68rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .12s, box-shadow .12s;
+}
+.wash-tool span:first-child { font-size: 1.8rem; line-height: 1; }
 .build-actions { margin-top: 4px; }
 .clear-button { background: #fff; }
 footer {
@@ -533,16 +665,15 @@ footer span { padding: 0 4px; }
 }
 .installed .welcome-art { grid-row: span 2; height: auto; }
 .installed .welcome-copy { padding: 0; }
-.installed .mode-picker { margin-top: 0; }
+.installed .mode-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 0; }
 .installed .mode-card { min-height: 110px; padding: 8px; }
 
 .installed .game-screen {
   gap: 8px;
-  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(184px, 23%, 224px);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(184px, 23%, 224px);
 }
-.installed .game-heading { grid-column: 1 / -1; margin: 0; }
+.installed .game-heading { margin: 0; }
 .installed .back-button { flex-basis: 44px; width: 44px; height: 44px; }
-.installed .heading-spacer { width: 44px; }
 .installed .scene { height: auto; min-height: 0; }
 .installed .station { bottom: 76px; }
 .installed .game-controls {
@@ -564,6 +695,8 @@ footer span { padding: 0 4px; }
 .installed .animal-picker,
 .installed .build-actions { display: flex; justify-content: center; gap: 6px; margin: 0; }
 .installed .piece-button { min-width: 0; min-height: 54px; flex: 1; padding: 4px; }
+.installed .wash-tool { min-height: 58px; padding: 4px 1px; border-radius: 13px; font-size: .6rem; }
+.installed .wash-tool span:first-child { font-size: 1.5rem; }
 .animal-picker .piece-button { font-size: 1.65rem; }
 .game-controls button:disabled { opacity: .48; cursor: default; }
 .scene.whistling .train-button::after {
