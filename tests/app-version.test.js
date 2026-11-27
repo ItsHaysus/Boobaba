@@ -34,8 +34,12 @@ test('PWA name and install icons reference the new branded assets', async () => 
   assert.ok(iconPaths.includes('./icon-192.png'));
   assert.ok(iconPaths.includes('./icon-512.png'));
   assert.ok(html.includes('./icon-180.png'));
+  assert.ok(html.includes('maximum-scale=1, user-scalable=no'));
+  assert.ok(worker.includes('./train-transparent.png'));
   const paths = [...iconPaths, './icon-180.png'];
   await Promise.all(paths.map(path => readFile(new URL(path.slice(2), root))));
+  const trainSprite = await readFile(new URL('train-transparent.png', root));
+  assert.equal(trainSprite[25], 6);
   for (const [file, size] of [['icon-180.png', 180], ['icon-192.png', 192], ['icon-512.png', 512]]) {
     const png = await readFile(new URL(file, root));
     assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);

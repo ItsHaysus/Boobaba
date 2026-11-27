@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#e9f7ff">
   <meta name="description" content="A gentle little train game for curious toddlers.">
-  <meta name="pwa-version" content="1.0.1">
+  <meta name="pwa-version" content="1.0.2">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Boo-baba!">
@@ -14,13 +14,13 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=1.0.1">
+  <link rel="stylesheet" href="./styles.css?v=1.0.2">
 </head>
 <body>
   <div class="app">
     <header class="topbar">
       <a class="brand" href="./" aria-label="Boo-baba! home">
-        <span class="brand-train" aria-hidden="true">🚂</span>
+        <img class="brand-train" src="./train-transparent.png" alt="">
         <span>Boo-baba!</span>
       </a>
       <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true" aria-label="Turn sounds off">
@@ -32,7 +32,7 @@
       <section id="home-screen" class="screen home-screen" aria-labelledby="welcome-title">
         <div class="welcome-art" aria-hidden="true">
           <span class="cloud cloud-one">☁️</span><span class="cloud cloud-two">☁️</span>
-          <span class="welcome-train">🚂</span>
+          <img class="welcome-train" src="./train-transparent.png" alt="">
           <span class="welcome-hill"></span>
         </div>
         <div class="welcome-copy">
@@ -42,7 +42,7 @@
         </div>
         <div class="mode-picker" role="group" aria-label="Choose a train game">
           <button class="mode-card go-card" type="button" data-mode="go">
-            <span class="mode-art" aria-hidden="true">🚂</span>
+            <span class="mode-art" aria-hidden="true"><img src="./train-transparent.png" alt=""></span>
             <span class="mode-name">Tap to go!</span>
             <span class="mode-hint">Make the train choo-choo</span>
             <span class="mode-arrow" aria-hidden="true">›</span>
@@ -77,7 +77,7 @@
             <div class="built-pieces" id="built-pieces"></div>
           </div>
           <button class="train-button" id="train-button" type="button" aria-label="Start the train">
-            <span aria-hidden="true">🚂</span>
+            <img src="./train-transparent.png" alt="" draggable="false">
           </button>
           <div class="flowers" aria-hidden="true">🌼　🌷　🌼　🌱　🌷　🌼</div>
         </div>
@@ -85,7 +85,7 @@
         <div id="go-controls" class="game-controls">
           <p id="game-message" class="game-message" aria-live="polite">Tap the train!</p>
           <button class="big-button go-button" id="go-button" type="button">
-            <span aria-hidden="true">🚂</span><span id="go-label">Go!</span>
+            <img class="train-button-icon" src="./train-transparent.png" alt=""><span id="go-label">Go!</span>
           </button>
           <button class="small-play-button" id="wave-button" type="button">👋 Say hello!</button>
         </div>
@@ -98,7 +98,7 @@
             <button class="piece-button" type="button" data-piece="bridge"><span aria-hidden="true">🌉</span><span>Bridge</span></button>
           </div>
           <div class="build-actions">
-            <button class="big-button ride-button" id="ride-button" type="button" disabled><span aria-hidden="true">🚂</span> Ride!</button>
+            <button class="big-button ride-button" id="ride-button" type="button" disabled><img class="train-button-icon" src="./train-transparent.png" alt=""> Ride!</button>
             <button class="small-play-button clear-button" id="clear-button" type="button">Start again</button>
           </div>
         </div>
@@ -109,7 +109,7 @@
       <span id="version-watermark" class="version-watermark" aria-label="App version"></span>
     </footer>
   </div>
-  <script src="./app.js?v=1.0.1" defer></script>
+  <script src="./app.js?v=1.0.2" defer></script>
   <script>
     (() => {
       const version = document.querySelector('meta[name="pwa-version"]').content;

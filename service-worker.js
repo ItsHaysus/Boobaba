@@ -4,13 +4,14 @@ const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const SHELL = [
   './',
   './index.html',
-  './styles.css?v=1.0.1',
-  './app.js?v=1.0.1',
+  './styles.css?v=1.0.2',
+  './app.js?v=1.0.2',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
   './icon-180.png',
+  './train-transparent.png',
 ];
 
 self.addEventListener('install', event => {

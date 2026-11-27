@@ -51,7 +51,7 @@ button:focus-visible, a:focus-visible { outline: 4px solid #e99745; outline-offs
   text-decoration: none;
   letter-spacing: -.04em;
 }
-.brand-train { margin-right: 5px; }
+.brand-train { width: 38px; height: 34px; margin-right: 5px; object-fit: contain; vertical-align: middle; }
 
 .sound-toggle {
   width: 52px;
@@ -91,12 +91,12 @@ main { flex: 1; display: flex; flex-direction: column; }
 .welcome-train {
   position: absolute;
   z-index: 2;
-  bottom: 24px;
+  bottom: 8px;
   left: 50%;
-  font-size: clamp(5rem, 19vw, 8rem);
-  line-height: 1;
+  width: clamp(8rem, 34vw, 14rem);
+  height: auto;
   transform: translateX(-50%);
-  filter: drop-shadow(0 5px 0 rgba(46, 117, 129, .16));
+  filter: drop-shadow(0 5px 3px rgba(46, 117, 129, .18));
 }
 
 .welcome-copy { text-align: center; padding: 17px 4px 8px; }
@@ -125,6 +125,7 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
 .go-card { background: #fff0be; }
 .build-card { background: #d7f4e4; }
 .mode-art { font-size: 2.8rem; line-height: 1.1; }
+.mode-art img { width: 70px; height: 54px; object-fit: contain; vertical-align: middle; }
 .mode-name { font-size: clamp(1.05rem, 4vw, 1.25rem); font-weight: 900; }
 .mode-hint { color: #607789; font-size: .78rem; }
 .mode-arrow { position: absolute; top: 10px; right: 15px; color: rgba(40, 85, 110, .4); font-size: 1.7rem; }
@@ -250,21 +251,19 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   z-index: 3;
   bottom: 83px;
   left: 8%;
-  width: 112px;
-  height: 100px;
+  width: 126px;
+  height: 98px;
   display: grid;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 25px;
-  background: #fff4d0;
-  box-shadow: 0 5px 0 rgba(74, 120, 110, .15);
-  font-size: 4.3rem;
+  background: transparent;
+  box-shadow: none;
   line-height: 1;
   cursor: pointer;
   transition: left 3.8s linear, transform .2s;
 }
-.train-button span { filter: drop-shadow(0 3px 0 rgba(60, 67, 75, .12)); }
+.train-button img { width: 100%; height: auto; object-fit: contain; filter: drop-shadow(0 4px 2px rgba(46, 91, 114, .18)); }
 .train-button.moving { left: calc(100% - 135px); }
 .train-button.rolling { animation: train-bounce .28s ease-in-out infinite alternate; }
 @keyframes train-bounce { to { transform: translateY(-4px) rotate(-1deg); } }
@@ -292,7 +291,7 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
 .go-button { background: #43b7e6; }
 .ride-button { background: #59bf8c; }
 .ride-button:disabled { opacity: .48; cursor: default; }
-.big-button span:first-child { font-size: 1.8rem; }
+.big-button .train-button-icon { width: 50px; height: 40px; object-fit: contain; }
 .small-play-button {
   min-height: 52px;
   margin: 10px 4px 0;

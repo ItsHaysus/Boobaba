@@ -11,7 +11,7 @@ test('installs the current app shell and removes older Boo-baba caches on activa
   const deleted = [];
   let claimed = false;
   const self = {
-    location: { href: 'https://example.test/service-worker.js?v=1.0.1' },
+    location: { href: 'https://example.test/service-worker.js?v=1.0.2' },
     addEventListener: (name, listener) => listeners.set(name, listener),
     skipWaiting: async () => {},
     clients: { claim: async () => { claimed = true; } },
@@ -19,9 +19,9 @@ test('installs the current app shell and removes older Boo-baba caches on activa
   const caches = {
     open: async name => {
       opened.push(name);
-      return { addAll: async assets => assert.ok(assets.includes('./app.js?v=1.0.1')) };
+      return { addAll: async assets => assert.ok(assets.includes('./app.js?v=1.0.2')) };
     },
-    keys: async () => ['boobaba-1.0.0', 'unrelated-cache'],
+    keys: async () => ['boobaba-1.0.1', 'unrelated-cache'],
     delete: async name => { deleted.push(name); },
   };
   runInNewContext(source, { self, caches, URL, Promise });
@@ -33,7 +33,7 @@ test('installs the current app shell and removes older Boo-baba caches on activa
   listeners.get('activate')({ waitUntil: promise => { activate = promise; } });
   await activate;
 
-  assert.deepEqual(opened, ['boobaba-1.0.1']);
-  assert.deepEqual(deleted, ['boobaba-1.0.0']);
+  assert.deepEqual(opened, ['boobaba-1.0.2']);
+  assert.deepEqual(deleted, ['boobaba-1.0.1']);
   assert.equal(claimed, true);
 });
