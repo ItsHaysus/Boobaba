@@ -1,6 +1,11 @@
 const assetVersion = new URL(import.meta.url).search;
 const clips = ['train', 'whistle', 'tap', 'arrival', 'bear', 'rabbit', 'fox', 'panda', 'frog', 'cat'];
 
+function requestPlaybackAudioSession() {
+  const session = globalThis.navigator?.audioSession;
+  if (session && session.type !== 'playback') session.type = 'playback';
+}
+
 export function createSound() {
   const AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext;
   if (!AudioContext) return createMediaSound();
@@ -62,6 +67,7 @@ export function createSound() {
   }
 
   function play(name, channel) {
+    requestPlaybackAudioSession();
     const player = getPlayer(channel);
     stop(channel);
     const token = player.token;
@@ -163,6 +169,7 @@ function createMediaSound() {
   }
 
   function play(name, channel) {
+    requestPlaybackAudioSession();
     const player = getPlayer(channel);
     stop(channel);
     if (player.name !== name) {

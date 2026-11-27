@@ -1,5 +1,5 @@
-import { createSound } from './sound.js?v=1.2.4';
-import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.4';
+import { createSound } from './sound.js?v=1.2.5';
+import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.5';
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
@@ -59,6 +59,7 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.4';
   let direction = 1;
   let greeting;
   let rideFrame;
+  let welcomeAnimationFrame;
   let lastFrame;
 
   function positionTrain() {
@@ -251,6 +252,9 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.4';
   });
   const welcomeTrain = document.querySelector('#welcome-train');
   welcomeTrain.addEventListener('click', () => {
+    cancelAnimationFrame(welcomeAnimationFrame);
+    welcomeTrain.classList.remove('animating');
+    welcomeAnimationFrame = requestAnimationFrame(() => welcomeTrain.classList.add('animating'));
     if (soundsOn) audio.play('whistle', 'whistle');
   });
   welcomeTrain.addEventListener('contextmenu', event => event.preventDefault());
