@@ -1,5 +1,5 @@
-import { createSound } from './sound.js?v=1.2.17';
-import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './track.js?v=1.2.17';
+import { createSound } from './sound.js?v=1.2.18';
+import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './track.js?v=1.2.18';
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
@@ -424,7 +424,7 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
     }
     const bubbles = Array.from({ length: 36 }, () => document.createElement('span'));
     washBubbles.replaceChildren(...bubbles);
-    washMessage.textContent = 'Pick Scrub and swipe the train!';
+    washMessage.textContent = 'Tap the bubbles to pop them!';
   }
 
   function rinseTrain() {
@@ -542,6 +542,11 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
       else washMessage.textContent = washSteps === washStepLimit ? 'All clean! Time to rinse.' : 'Swipe the sponge over the train!';
       if (soundsOn) audio.play('tap', 'feedback');
     });
+  });
+  washBubbles.addEventListener('click', event => {
+    if (event.target === washBubbles) return;
+    event.target.classList.add('popped');
+    if (soundsOn) audio.play('tap', 'feedback');
   });
   scene.addEventListener('pointerdown', event => {
     if (!scene.classList.contains('scrub-selected') || scrubGesture || event.button !== 0) return;
