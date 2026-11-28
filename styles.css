@@ -520,7 +520,7 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   cursor: pointer;
   transition: transform .12s, box-shadow .12s, opacity .12s;
 }
-.go-button { background: #43b7e6; }
+.whistle-button { background: #43b7e6; }
 .ride-button { background: #59bf8c; }
 .ride-button:disabled { opacity: .48; cursor: default; }
 .big-button .train-button-icon { width: 50px; height: 40px; object-fit: contain; }
@@ -619,7 +619,7 @@ footer span { padding: 0 4px; }
   .go-card { background: #534526; }
   .build-card { background: #22483e; }
   .mode-hint, .mode-arrow { color: #d0dcd9; }
-  .go-button { background: #20698e; }
+  .whistle-button { background: #20698e; }
   .ride-button { background: #287454; }
 
   .welcome-art { background: linear-gradient(180deg, #213a60 0%, #385573 76%, #2e594b 76%); }
@@ -714,8 +714,8 @@ footer span { padding: 0 4px; }
 .installed .mode-card { min-height: 110px; padding: 8px; }
 
 .installed .game-screen {
-  gap: 8px;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(184px, 23%, 224px);
+  gap: 6px;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
 }
 .installed .game-heading { margin: 0; }
 .installed .back-button { flex-basis: 44px; width: 44px; height: 44px; }
@@ -723,12 +723,14 @@ footer span { padding: 0 4px; }
 .installed .station { bottom: 76px; }
 .installed .game-controls {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   padding: 0 4px;
 }
-.installed .game-message { min-height: 0; margin: 0; }
+.installed .game-message { flex: 1 1 130px; min-width: 100px; min-height: 0; margin: 0; }
 .installed .big-button,
 .installed .small-play-button {
   min-width: 0;
@@ -736,6 +738,15 @@ footer span { padding: 0 4px; }
   margin: 0;
   padding: 4px 10px;
 }
+.installed #go-controls .whistle-button { flex: 2 1 170px; }
+.installed #go-controls #go-button { flex: 0 1 110px; }
+.installed #go-controls .animal-picker { flex: 1 1 180px; }
+.installed #build-controls .game-message { flex: 1 1 100px; }
+.installed #build-controls .piece-picker { flex: 2 1 230px; }
+.installed #build-controls .build-actions { flex: 1 1 130px; }
+.installed #build-controls .ride-button { flex: 1 1 100px; }
+.installed #wash-controls .game-message { flex: 0 1 145px; }
+.installed #wash-controls .wash-picker { flex: 1 1 240px; }
 .installed .piece-picker,
 .installed .animal-picker,
 .installed .build-actions { display: flex; justify-content: center; gap: 6px; margin: 0; }

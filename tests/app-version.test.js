@@ -43,6 +43,8 @@ test('PWA name and install icons reference the new branded assets', async () => 
   assert.ok(html.includes('data-wash-tool="bubbles"'));
   assert.ok(html.includes('data-wash-tool="scrub"'));
   assert.ok(html.includes('data-wash-tool="rinse"'));
+  assert.ok(html.includes('class="big-button whistle-button" id="whistle-button"'));
+  assert.ok(html.includes('class="small-play-button" id="go-button"'));
   assert.ok(app.includes("audio.play('whistle', 'whistle')"));
   assert.ok(app.includes('const washStepLimit = 6'));
   assert.ok(app.includes("scene.style.setProperty('--wash-cleanliness'"));

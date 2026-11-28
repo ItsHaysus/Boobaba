@@ -1,5 +1,5 @@
-import { createSound } from './sound.js?v=1.2.13';
-import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
+import { createSound } from './sound.js?v=1.2.16';
+import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './track.js?v=1.2.16';
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
@@ -54,6 +54,8 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
   const pieces = [];
   const pieceLimit = 8;
   const washStepLimit = 6;
+  const minWhistleInterval = 5000;
+  const maxWhistleInterval = 15000;
   const audio = createSound();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const portrait = window.matchMedia('(orientation: portrait)');
@@ -72,8 +74,18 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
   let scrubGesture;
   let dryTimer;
   let lastFrame;
+  let worldDistance = 0;
+  let stationDistance;
+  let stationStopOffset = 0;
+  let whistleTimer;
 
   function positionTrain() {
+    if (mode === 'go') {
+      train.style.left = `${scene.clientWidth * 0.22}px`;
+      train.style.top = `${scene.clientHeight - 50}px`;
+      train.style.setProperty('--train-angle', '0rad');
+      return;
+    }
     if (mode === 'wash') {
       train.style.left = `${scene.clientWidth / 2}px`;
       train.style.top = `${scene.clientHeight * 0.72}px`;
@@ -86,6 +98,63 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
     train.style.setProperty('--train-angle', `${angle}rad`);
   }
 
+  function positionStation() {
+    if (mode !== 'go' || stationDistance === undefined) return;
+    const trainX = scene.clientWidth * 0.22;
+    station.style.left = `${trainX + stationStopOffset + stationDistance - worldDistance}px`;
+    station.style.right = 'auto';
+  }
+
+  function renderTrack(width, height) {
+    if (!trackContext || mode === 'wash') return;
+    trackContext.clearRect(0, 0, width, height);
+    if (mode === 'go') drawInfiniteTrack(trackContext, width, height, worldDistance);
+    else drawTrack(trackContext, track);
+  }
+
+  function randomBetween(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  function prepareNextHouse() {
+    const width = scene.clientWidth;
+    if (!width) return;
+    stationStopOffset = randomBetween(width * 0.12, width * 0.24);
+    stationDistance = worldDistance + randomBetween(width * 0.38, width * 0.78);
+    stationFriend = animals[Math.floor(Math.random() * animals.length)];
+    stationAnimal.textContent = stationFriend.icon;
+    stationSign.textContent = 'HELLO!';
+    stationGreeting.hidden = true;
+    positionStation();
+  }
+
+  function canScheduleWhistle() {
+    return mode === 'go' && activity !== 'greeting' && !gameScreen.hidden && soundsOn && appFocused && !document.hidden;
+  }
+
+  function cancelWhistleTimer() {
+    window.clearTimeout(whistleTimer);
+    whistleTimer = undefined;
+  }
+
+  function scheduleWhistle() {
+    if (whistleTimer !== undefined || !canScheduleWhistle()) return;
+    const delay = randomBetween(minWhistleInterval, maxWhistleInterval);
+    whistleTimer = window.setTimeout(() => {
+      whistleTimer = undefined;
+      if (canScheduleWhistle()) playWhistle();
+    }, delay);
+  }
+
+  function playWhistle() {
+    if (soundsOn) audio.play('whistle', 'whistle');
+    scene.classList.remove('whistling');
+    void scene.offsetWidth;
+    scene.classList.add('whistling');
+    cancelWhistleTimer();
+    scheduleWhistle();
+  }
+
   function layoutTrack() {
     const { clientWidth: width, clientHeight: height } = scene;
     if (gameScreen.hidden || !width || !height) return;
@@ -95,9 +164,16 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
     trackCanvas.height = Math.round(height * scale);
     if (trackContext && mode !== 'wash') {
       trackContext.setTransform(scale, 0, 0, scale, 0, 0);
-      drawTrack(trackContext, track);
+      renderTrack(width, height);
     }
     positionTrain();
+    if (mode === 'go') {
+      if (stationDistance === undefined) prepareNextHouse();
+      else positionStation();
+    } else {
+      station.style.removeProperty('left');
+      station.style.removeProperty('right');
+    }
   }
   new ResizeObserver(layoutTrack).observe(scene);
 
@@ -109,8 +185,9 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
   function setActivity(nextActivity) {
     activity = nextActivity;
     train.classList.toggle('rolling', activity === 'ride');
-    const canStop = activity !== 'idle';
-    train.setAttribute('aria-label', canStop ? 'Stop the train' : 'Start the train');
+    const canStop = activity === 'ride';
+    train.setAttribute('aria-label', mode === 'wash' ? 'Train being washed' : canStop ? 'Stop the train' : mode === 'go' ? 'Train waiting for Go' : 'Start the train');
+    train.disabled = mode === 'wash' || (mode === 'build' && pieces.length === 0) || (mode === 'go' && !canStop);
     goLabel.textContent = canStop ? 'Stop' : 'Go!';
     rideLabel.textContent = canStop ? 'Stop' : 'Ride!';
     if (activity !== 'ride') audio.stop('engine');
@@ -123,7 +200,9 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
   }
 
   function resumeGame() {
-    if (!appFocused || document.hidden || (activity !== 'ride' && activity !== 'greeting')) return;
+    if (!appFocused || document.hidden) return;
+    scheduleWhistle();
+    if (activity !== 'ride' && activity !== 'greeting') return;
     if (rideFrame === undefined) {
       lastFrame = performance.now();
       rideFrame = window.requestAnimationFrame(advanceGame);
@@ -134,6 +213,7 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
   function pauseGame() {
     window.cancelAnimationFrame(rideFrame);
     rideFrame = undefined;
+    cancelWhistleTimer();
     audio.stopAll();
   }
 
@@ -151,31 +231,41 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
   }
 
   function advanceRide(elapsed) {
-    const minimumDuration = mode === 'go' ? 5600 : 1600;
-    const duration = reducedMotion.matches ? 1200 : Math.max(minimumDuration, track.length * 16);
+    if (mode === 'go') {
+      worldDistance = Math.min(stationDistance, worldDistance + elapsed * (reducedMotion.matches ? 0.25 : 0.065));
+      positionStation();
+      renderTrack(scene.clientWidth, scene.clientHeight);
+      if (worldDistance >= stationDistance) {
+        setActivity('match');
+        showAnimalMatch();
+        if (soundsOn) audio.play('arrival', 'feedback');
+      }
+      return;
+    }
+
+    const duration = reducedMotion.matches ? 1200 : Math.max(1600, track.length * 16);
     progress = Math.min(1, Math.max(0, progress + direction * elapsed / duration));
     const reachedEnd = direction === 1 ? progress === 1 : progress === 0;
     if (!reducedMotion.matches || reachedEnd) positionTrain();
     if (!reachedEnd) return;
 
-    if (mode === 'go' && direction === 1) {
-      setActivity('match');
-      showAnimalMatch();
-      if (soundsOn) audio.play('arrival', 'feedback');
-    } else {
-      setDirection(-direction);
-    }
+    setDirection(-direction);
   }
 
   function showAnimalMatch() {
-    const choices = animals.filter(animal => animal !== stationFriend);
-    const buttons = animalButtons.map(() => choices.splice(Math.floor(Math.random() * choices.length), 1)[0]);
-    stationFriend = buttons[Math.floor(Math.random() * buttons.length)];
-    stationAnimal.textContent = stationFriend.icon;
+    const choices = [stationFriend];
+    while (choices.length < animalButtons.length) {
+      const choice = animals[Math.floor(Math.random() * animals.length)];
+      if (!choices.includes(choice)) choices.push(choice);
+    }
+    for (let index = choices.length - 1; index > 0; index--) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [choices[index], choices[swapIndex]] = [choices[swapIndex], choices[index]];
+    }
     stationSign.textContent = stationFriend.name.toUpperCase();
     gameMessage.textContent = 'Find the matching animal!';
     animalButtons.forEach((button, index) => {
-      const { name, icon } = buttons[index];
+      const { name, icon } = choices[index];
       button.textContent = icon;
       button.setAttribute('aria-label', name);
       button.value = name;
@@ -184,29 +274,32 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
   }
 
   function beginRide() {
-    if (!track?.length) return;
-    if (progress === 0 || progress === 1) setDirection(progress === 0 ? 1 : -1);
+    if (mode === 'build' && !track?.length) return;
+    const leavingHouse = mode === 'go' && (activity === 'match' || activity === 'greeting');
+    if (mode === 'build' && (progress === 0 || progress === 1)) setDirection(progress === 0 ? 1 : -1);
+    if (mode === 'go' && stationDistance === undefined) prepareNextHouse();
+    if (mode === 'go' && stationDistance === undefined) return;
     greeting = undefined;
     animalPicker.hidden = true;
     if (!stationGreeting.hidden) {
-      stationSign.textContent = stationFriend.name.toUpperCase();
       stationGreeting.hidden = true;
       audio.stop('voice');
     }
+    if (leavingHouse) prepareNextHouse();
     setActivity('ride');
-    gameMessage.textContent = 'Chugga, chugga, choo-choo!';
+    gameMessage.textContent = mode === 'go' ? 'Chugga, chugga, choo-choo!' : gameMessage.textContent;
     if (mode === 'build') buildMessage.textContent = 'Here we go! Choo-choo!';
     resumeGame();
   }
 
   function toggleRide() {
-    if (activity === 'idle') {
+    if (activity === 'ride') {
+      stopRide();
+      if (mode === 'build') updateTrackControls();
+    } else {
       if (soundsOn) audio.play('tap', 'feedback');
       beginRide();
-      return;
     }
-    stopRide();
-    if (mode === 'build') updateTrackControls();
   }
 
   function stopRide() {
@@ -216,7 +309,7 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
     greeting = undefined;
     audio.stop('voice');
     animalPicker.hidden = true;
-    gameMessage.textContent = 'Tap the train!';
+    gameMessage.textContent = mode === 'go' ? 'Press Go when you are ready!' : 'Tap the train!';
   }
 
   function openMode(selectedMode) {
@@ -237,13 +330,19 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
   function resetGame() {
     stopRide();
     audio.stopAll();
+    cancelWhistleTimer();
     progress = 0;
+    worldDistance = 0;
+    stationDistance = undefined;
+    stationStopOffset = 0;
     setDirection(1);
     pieces.length = 0;
     stationFriend = animals[0];
     stationAnimal.textContent = stationFriend.icon;
     stationSign.textContent = 'HELLO!';
     stationGreeting.hidden = true;
+    station.style.removeProperty('left');
+    station.style.removeProperty('right');
     scene.classList.remove('whistling');
     window.clearTimeout(dryTimer);
     washBubbles.replaceChildren();
@@ -254,13 +353,15 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
     washMessage.textContent = 'Pick Scrub and swipe the train!';
     layoutTrack();
     updateTrackControls();
+    scheduleWhistle();
   }
 
   function updateTrackControls() {
     const count = pieces.length;
     rideButton.disabled = undoButton.disabled = clearButton.disabled = count === 0;
-    train.disabled = mode === 'wash' || (mode === 'build' && count === 0);
-    train.setAttribute('aria-label', mode === 'wash' ? 'Train being washed' : activity !== 'idle' ? 'Stop the train' : 'Start the train');
+    const trainCanStop = activity === 'ride';
+    train.disabled = mode === 'wash' || (mode === 'build' && count === 0) || (mode === 'go' && !trainCanStop);
+    train.setAttribute('aria-label', mode === 'wash' ? 'Train being washed' : trainCanStop ? 'Stop the train' : mode === 'go' ? 'Train waiting for Go' : 'Start the train');
     pieceButtons.forEach(button => { button.disabled = count === pieceLimit; });
     buildMessage.textContent = count
       ? `${count} of ${pieceLimit} pieces. ${count === pieceLimit ? 'Ready to ride!' : 'Add more or ride!'}`
@@ -362,12 +463,11 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
     resetGame();
   });
   goButton.addEventListener('click', toggleRide);
-  train.addEventListener('click', toggleRide);
+  train.addEventListener('click', () => {
+    if (mode === 'build' || activity === 'ride') toggleRide();
+  });
   document.querySelector('#whistle-button').addEventListener('click', () => {
-    if (soundsOn) audio.play('whistle', 'whistle');
-    scene.classList.remove('whistling');
-    void scene.offsetWidth;
-    scene.classList.add('whistling');
+    playWhistle();
   });
   animalButtons.forEach(button => {
     button.addEventListener('click', () => {
@@ -438,7 +538,9 @@ import { createTrack, drawTrack, trainPosition } from './track.js?v=1.2.13';
     if (soundsOn) {
       if (activity === 'ride') recoverEngine();
       else audio.play('tap', 'feedback');
+      scheduleWhistle();
     } else {
+      cancelWhistleTimer();
       audio.stopAll();
     }
   });

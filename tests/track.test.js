@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createTrack, trainPosition } from '../track.js';
+import { createTrack, drawInfiniteTrack, trainPosition } from '../track.js';
 
 test('an empty build route has no rails or ride distance', () => {
   const empty = createTrack(418, 230, []);
@@ -33,4 +33,26 @@ test('the train crosses the bridge deck and respects the order and end of the bu
   assert.ok(trainPosition(bridgeFirst, 0.25).y < trainPosition(straightFirst, 0.25).y);
   assert.deepEqual(trainPosition(bridgeFirst, 1), trainPosition(straightFirst, 1));
   assert.ok(trainPosition(bridgeFirst, 1).x < trainPosition(createTrack(418, 230), 1).x);
+});
+
+test('an infinite straight track fills the scene and scrolls its sleepers', () => {
+  const draws = [];
+  const context = {
+    beginPath() { this.path = []; },
+    moveTo(x, y) { this.path.push([x, y]); },
+    lineTo(x, y) { this.path.push([x, y]); },
+    stroke() { draws.push(this.path); },
+  };
+
+  drawInfiniteTrack(context, 100, 80, 0);
+  const initialTies = draws[0];
+  assert.ok(initialTies.some(([x]) => x === 0));
+  assert.ok(initialTies.some(([x]) => x === 96));
+  assert.deepEqual(draws[1], [[0, 16], [100, 16]]);
+  assert.deepEqual(draws[3], [[0, 30], [100, 30]]);
+
+  draws.length = 0;
+  drawInfiniteTrack(context, 100, 80, 6);
+  assert.notDeepEqual(draws[0], initialTies);
+  assert.deepEqual(draws[1], [[0, 16], [100, 16]]);
 });
