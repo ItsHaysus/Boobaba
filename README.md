@@ -2,7 +2,7 @@
 
 Boo-baba! is a small, installable train-play PWA for ages 3 and up. All three games use large touch controls and let children play at their own pace.
 
-- **Tap to go!** — send the train along an endless track to random houses. Match the house animal to hear its greeting and automatically continue to another house with a randomly chosen character, or press Go to skip the match. The whistle blows at random intervals, at least five seconds apart.
+- **Tap to go!** — ride along an endless track as houses scroll in from offscreen at random intervals. Match the house animal to hear its greeting and automatically continue, or press Go to skip the match. The whistle blows at random intervals, at least five seconds apart.
 - **Build a track** — put straight pieces, curves, and bridges in any order. The train follows the pieces back and forth until you tap Stop. Each visit starts with an empty track.
 - **Train Wash!** — fill the screen with bubbles, swipe the sponge over the train to clean it, then rinse and watch it dry. The sponge stays on the train until you choose another tool.
 
@@ -30,7 +30,7 @@ Service workers require HTTPS or localhost. On iPhone or iPad, open the hosted s
 
 After the first successful online load, the service worker caches the app shell for offline use. It checks for updates on launch and when the app returns to the foreground. An update activates immediately, removes the previous Boo-baba! app cache, and reloads the page; the PWA does not need to be reinstalled. The small version watermark in the footer confirms which release is running. The hosting site must publish the new files for an update to become available.
 
-The app version is `1.2.16`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. The app requests playback audio-session mode where supported, which can let audio play while the device's silent switch is on; device or browser policies may still override this. When publishing a change, increment the version in `package.json` and the `pwa-version` meta tag in `index.html`. Update the `?v=` values in `index.html`, the `app.js` imports, and the service-worker app shell. Keep those values identical so browsers fetch the new files and the worker creates a fresh cache. The version test checks that these values stay aligned.
+The app version is `1.2.17`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. The app requests playback audio-session mode where supported, which can let audio play while the device's silent switch is on; device or browser policies may still override this. When publishing a change, increment the version in `package.json` and the `pwa-version` meta tag in `index.html`. Update the `?v=` values in `index.html`, the `app.js` imports, and the service-worker app shell. Keep those values identical so browsers fetch the new files and the worker creates a fresh cache. The version test checks that these values stay aligned.
 
 The versioned service-worker URL and asset URLs help avoid stale files in browser and hosting caches. Keep the package, page, and worker versions in sync.
 

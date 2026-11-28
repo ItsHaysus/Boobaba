@@ -1,5 +1,5 @@
-import { createSound } from './sound.js?v=1.2.16';
-import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './track.js?v=1.2.16';
+import { createSound } from './sound.js?v=1.2.17';
+import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './track.js?v=1.2.17';
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
@@ -56,6 +56,8 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
   const washStepLimit = 6;
   const minWhistleInterval = 5000;
   const maxWhistleInterval = 15000;
+  const minHouseGap = 4000;
+  const maxHouseGap = 10000;
   const audio = createSound();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const portrait = window.matchMedia('(orientation: portrait)');
@@ -77,6 +79,7 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
   let worldDistance = 0;
   let stationDistance;
   let stationStopOffset = 0;
+  let departingHouse;
   let whistleTimer;
 
   function positionTrain() {
@@ -103,6 +106,12 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
     const trainX = scene.clientWidth * 0.22;
     station.style.left = `${trainX + stationStopOffset + stationDistance - worldDistance}px`;
     station.style.right = 'auto';
+    if (departingHouse) {
+      const { element, startX, startDistance } = departingHouse;
+      const left = startX - (worldDistance - startDistance);
+      if (left < -element.offsetWidth) removeDepartingHouse();
+      else element.style.left = `${left}px`;
+    }
   }
 
   function renderTrack(width, height) {
@@ -116,16 +125,37 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
     return min + Math.random() * (max - min);
   }
 
+  function goSpeed() {
+    return reducedMotion.matches ? 0.25 : 0.065;
+  }
+
   function prepareNextHouse() {
     const width = scene.clientWidth;
     if (!width) return;
-    stationStopOffset = randomBetween(width * 0.12, width * 0.24);
-    stationDistance = worldDistance + randomBetween(width * 0.38, width * 0.78);
+    stationStopOffset = train.offsetWidth / 2 + 8;
+    const stopX = width * 0.22 + stationStopOffset;
+    stationDistance = worldDistance + width - stopX + randomBetween(minHouseGap, maxHouseGap) * goSpeed();
     stationFriend = animals[Math.floor(Math.random() * animals.length)];
     stationAnimal.textContent = stationFriend.icon;
     stationSign.textContent = 'HELLO!';
     stationGreeting.hidden = true;
     positionStation();
+  }
+
+  function removeDepartingHouse() {
+    departingHouse?.element.remove();
+    departingHouse = undefined;
+  }
+
+  function keepDepartingHouse() {
+    removeDepartingHouse();
+    const element = station.cloneNode(true);
+    element.removeAttribute('id');
+    element.removeAttribute('aria-live');
+    element.setAttribute('aria-hidden', 'true');
+    element.querySelectorAll('[id]').forEach(child => child.removeAttribute('id'));
+    scene.append(element);
+    departingHouse = { element, startX: station.offsetLeft, startDistance: worldDistance };
   }
 
   function canScheduleWhistle() {
@@ -232,7 +262,7 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
 
   function advanceRide(elapsed) {
     if (mode === 'go') {
-      worldDistance = Math.min(stationDistance, worldDistance + elapsed * (reducedMotion.matches ? 0.25 : 0.065));
+      worldDistance = Math.min(stationDistance, worldDistance + elapsed * goSpeed());
       positionStation();
       renderTrack(scene.clientWidth, scene.clientHeight);
       if (worldDistance >= stationDistance) {
@@ -285,7 +315,10 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
       stationGreeting.hidden = true;
       audio.stop('voice');
     }
-    if (leavingHouse) prepareNextHouse();
+    if (leavingHouse) {
+      keepDepartingHouse();
+      prepareNextHouse();
+    }
     setActivity('ride');
     gameMessage.textContent = mode === 'go' ? 'Chugga, chugga, choo-choo!' : gameMessage.textContent;
     if (mode === 'build') buildMessage.textContent = 'Here we go! Choo-choo!';
@@ -335,6 +368,7 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
     worldDistance = 0;
     stationDistance = undefined;
     stationStopOffset = 0;
+    removeDepartingHouse();
     setDirection(1);
     pieces.length = 0;
     stationFriend = animals[0];
