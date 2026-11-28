@@ -32,7 +32,7 @@ test('the train crosses the bridge deck and respects the order and end of the bu
   const straightFirst = createTrack(418, 230, ['straight', 'bridge']);
   assert.ok(trainPosition(bridgeFirst, 0.25).y < trainPosition(straightFirst, 0.25).y);
   assert.deepEqual(trainPosition(bridgeFirst, 1), trainPosition(straightFirst, 1));
-  assert.ok(trainPosition(bridgeFirst, 1).x < trainPosition(createTrack(418, 230), 1).x);
+  assert.ok(trainPosition(bridgeFirst, 1).x < bridgeFirst.points.at(-1).x);
 });
 
 test('an infinite straight track fills the scene and scrolls its sleepers', () => {

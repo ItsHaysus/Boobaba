@@ -44,3 +44,21 @@ To enable it, open the repository's **Settings → Pages** and select **GitHub A
 ## License
 
 Boo-baba! is distributed under the MIT License. See [LICENSE](./LICENSE).
+
+## Copilot → Codex → GitHub
+
+In VS Code, open Copilot Chat, choose **Codex Planner**, and ask it to implement a feature. The planner turns your request into a GitHub issue with requirements, decisions, and acceptance criteria. It starts **Codex handoff** with the issue number. Codex implements the brief on a fresh checkout of the default branch. The workflow opens a PR from `codex/issue-<number>`, and GitHub runs **Node tests** on it.
+
+### One-time setup
+
+1. Put the agent profile and workflows on the default branch. Sign into Copilot and run `gh auth login` for an account with write access to this repository. Allow the planner's terminal actions when prompted.
+2. In this repository's **Settings → Secrets and variables → Actions**, set `OPENAI_API_KEY` to an OpenAI Platform project key with Codex API access. This workflow uses OpenAI API billing.
+3. Set `CODEX_PR_TOKEN` to a fine-grained GitHub user token restricted to this repository, with **Contents** and **Pull requests** read/write and **Issues** read. The publishing job uses that token so PR events trigger CI. Codex receives its OpenAI key through the Codex Action and the publishing job receives the GitHub token separately.
+4. Enable automatic Copilot code review for the default branch and use branch protection or a ruleset to require the **Node tests** check and your chosen number of approvals. If your plan and ruleset support Copilot approvals that count toward merge requirements, you can enable them for the paths you want Copilot to approve. Otherwise a qualifying human reviewer supplies the required approval.
+5. To let GitHub finish a PR after the required reviews and checks pass, enable **Allow auto-merge** and **Allow squash merging** in the repository and set the Actions variable `CODEX_AUTO_MERGE` to `true`. Set up the required checks and approvals before enabling this variable. With the variable unset, the workflow opens the PR for review and you merge it on GitHub.
+
+### Retry a handoff
+
+Use **Actions → Codex handoff → Run workflow** with the same open issue number if the initial dispatch did not start. If the run pushed a branch but failed before it opened the PR, open a PR from that branch and link the issue. If the PR already exists, continue review and revisions on that PR. The workflow summary contains the PR link after publication.
+
+[Codex GitHub Action](https://github.com/openai/codex-action) · [Configure Copilot code review](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/configure-code-review) · [GitHub auto-merge](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-auto-merge-for-pull-requests-in-your-repository)
