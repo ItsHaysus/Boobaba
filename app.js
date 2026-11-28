@@ -1,5 +1,6 @@
-import { createSound } from './sound.js?v=1.2.18';
-import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './track.js?v=1.2.18';
+import { createJigsaw } from './jigsaw-view.js?v=1.2.19';
+import { createSound } from './sound.js?v=1.2.19';
+import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './track.js?v=1.2.19';
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
@@ -14,6 +15,7 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
   }).observe(document.body);
 
   const homeScreen = document.querySelector('#home-screen');
+  const jigsawScreen = document.querySelector('#jigsaw-screen');
   const gameScreen = document.querySelector('#game-screen');
   const goControls = document.querySelector('#go-controls');
   const buildControls = document.querySelector('#build-controls');
@@ -61,6 +63,14 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
   const audio = createSound();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const portrait = window.matchMedia('(orientation: portrait)');
+  const showJigsawSelection = createJigsaw(jigsawScreen, {
+    sideways: portrait,
+    onHome: () => {
+      jigsawScreen.hidden = true;
+      homeScreen.hidden = false;
+      homeScreen.querySelector('[data-mode="jigsaw"]').focus();
+    },
+  });
   let appFocused = document.hasFocus();
   let mode = 'go';
   let activity = 'idle';
@@ -348,6 +358,12 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
   function openMode(selectedMode) {
     mode = selectedMode;
     homeScreen.hidden = true;
+    if (mode === 'jigsaw') {
+      gameScreen.hidden = true;
+      jigsawScreen.hidden = false;
+      showJigsawSelection();
+      return;
+    }
     gameScreen.hidden = false;
     const isBuild = mode === 'build';
     const isWash = mode === 'wash';

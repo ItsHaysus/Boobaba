@@ -778,3 +778,139 @@ footer span { padding: 0 4px; }
   .train-button.rolling::before { content: none; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.jigsaw-card { background: #d9f4da; }
+.installed .mode-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.installed .mode-picker .mode-arrow { display: none; }
+
+.jigsaw-screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  height: 100%;
+}
+
+.jigsaw-heading, .jigsaw-controls, .jigsaw-selection-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.jigsaw-heading h1 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.8rem); }
+.jigsaw-selection {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  width: min(100%, 800px);
+  margin: auto;
+}
+
+.jigsaw-selection fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.jigsaw-selection legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: bold;
+}
+
+.jigsaw-scenes, .jigsaw-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.jigsaw-selection label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  padding: 5px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #e2f1f8;
+  color: #28415c;
+  text-align: center;
+  font-weight: bold;
+  cursor: pointer;
+}
+.jigsaw-selection label:has(:checked) { border-color: #287fab; background: #cbeeff; }
+.jigsaw-selection label:has(:focus-visible) { outline: 3px solid #e99745; outline-offset: 1px; }
+.jigsaw-selection input { position: absolute; opacity: 0; }
+.jigsaw-scenes img { width: min(100%, 170px); max-height: 90px; object-fit: contain; border-radius: 5px; }
+.jigsaw-counts { flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.jigsaw-counts label { min-height: 36px; }
+.jigsaw-selection-actions { align-items: end; }
+.jigsaw-selection-actions > button { min-width: 95px; }
+
+.jigsaw-play {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  min-height: 0;
+}
+.jigsaw-controls p { flex: 1; margin: 0; font-weight: bold; }
+.jigsaw-controls [aria-pressed="true"] { background: #b9e0f4; color: #264f68; }
+
+.jigsaw-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  justify-items: center;
+  gap: 16px;
+  container-type: size;
+}
+
+.jigsaw-board, .jigsaw-tray {
+  position: relative;
+  width: min(100%, 160cqh);
+  aspect-ratio: 8 / 5;
+  border-radius: 8px;
+  background: #e6f4f8;
+}
+.jigsaw-board { outline: 2px solid #abcbd9; }
+#jigsaw-reference, #jigsaw-outline, .jigsaw-grid, #jigsaw-placed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#jigsaw-reference { opacity: .45; pointer-events: none; }
+.jigsaw-guided #jigsaw-reference { opacity: .65; }
+#jigsaw-reference.finished { opacity: 1; border-radius: inherit; }
+.jigsaw-grid, .jigsaw-tray {
+  display: grid;
+  grid-template: repeat(var(--jigsaw-rows), minmax(0, 1fr)) / repeat(var(--jigsaw-columns), minmax(0, 1fr));
+}
+.jigsaw-grid button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.jigsaw-grid button:focus-visible { z-index: 1; outline-offset: -4px; }
+#jigsaw-placed, #jigsaw-ghost { pointer-events: none; }
+#jigsaw-placed img, #jigsaw-ghost {
+  position: absolute;
+  width: calc(150% / var(--jigsaw-columns));
+  height: calc(150% / var(--jigsaw-rows));
+  transform: translate(-50%, -50%);
+}
+#jigsaw-ghost { z-index: 3; filter: drop-shadow(0 2px 3px #28415c88); }
+.jigsaw-tray { background: #c5dfe9; }
+.jigsaw-tray button {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.jigsaw-tray button img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.jigsaw-tray button[aria-pressed="true"] { background: #fcedb4; box-shadow: inset 0 0 0 2px #b97b2a; }
+.jigsaw-tray button.dragging img { opacity: .24; }
+.jigsaw-complete { display: grid; gap: 10px; }
+
+@media (prefers-color-scheme: dark) {
+  .jigsaw-card { background: #27534d; }
+}

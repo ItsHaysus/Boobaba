@@ -4,7 +4,7 @@ import test from 'node:test';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
-const [html, app, worker, styles, manifestText, packageText, sound] = await Promise.all([
+const [html, app, worker, styles, manifestText, packageText, sound, jigsawView] = await Promise.all([
   read('index.html'),
   read('app.js'),
   read('service-worker.js'),
@@ -12,6 +12,7 @@ const [html, app, worker, styles, manifestText, packageText, sound] = await Prom
   read('manifest.webmanifest'),
   read('package.json'),
   read('sound.js'),
+  read('jigsaw-view.js'),
 ]);
 const manifest = JSON.parse(manifestText);
 const packageInfo = JSON.parse(packageText);
@@ -25,8 +26,12 @@ test('release version is consistent across the PWA shell and watermark', () => {
     assert.ok(html.includes(`./${asset}?v=${version}`));
     assert.ok(worker.includes(`./${asset}?v=${version}`));
   }
-  for (const asset of ['track.js', 'sound.js']) {
+  for (const asset of ['track.js', 'sound.js', 'jigsaw-view.js']) {
     assert.ok(app.includes(`./${asset}?v=${version}`));
+    assert.ok(worker.includes(`./${asset}?v=${version}`));
+  }
+  for (const asset of ['jigsaw.js', 'jigsaw-art.js']) {
+    assert.ok(jigsawView.includes(`./${asset}?v=${version}`));
     assert.ok(worker.includes(`./${asset}?v=${version}`));
   }
 });
