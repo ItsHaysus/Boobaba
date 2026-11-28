@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
-const [html, app, worker, styles, manifestText, packageText, sound, jigsawView] = await Promise.all([
+const [html, app, worker, styles, manifestText, packageText, sound] = await Promise.all([
   read('index.html'),
   read('app.js'),
   read('service-worker.js'),
@@ -12,27 +13,116 @@ const [html, app, worker, styles, manifestText, packageText, sound, jigsawView] 
   read('manifest.webmanifest'),
   read('package.json'),
   read('sound.js'),
-  read('jigsaw-view.js'),
 ]);
 const manifest = JSON.parse(manifestText);
 const packageInfo = JSON.parse(packageText);
 
-test('release version is consistent across the PWA shell and watermark', () => {
-  const version = packageInfo.version;
-  assert.match(html, new RegExp(`<meta name="pwa-version" content="${version.replaceAll('.', '\\.')}">`));
-  assert.match(html, /watermark\.textContent = `v\$\{version\}`/);
+const origin = 'https://boobaba.test';
+const version = packageInfo.version;
+const base = new URL('/', origin);
+const versionQuery = `?v=${version}`;
+const workerUrl = new URL(`service-worker.js${versionQuery}`, base);
 
-  for (const asset of ['styles.css', 'app.js']) {
-    assert.ok(html.includes(`./${asset}?v=${version}`));
-    assert.ok(worker.includes(`./${asset}?v=${version}`));
+async function installedShell() {
+  const listeners = new Map();
+  let urls;
+  runInNewContext(worker, {
+    URL,
+    self: {
+      location: workerUrl,
+      addEventListener: (name, listener) => listeners.set(name, listener),
+      skipWaiting() {},
+    },
+    caches: {
+      open: async name => {
+        assert.equal(name, `boobaba-${version}`);
+        return { addAll: async assets => { urls = new Set(assets.map(asset => new URL(asset, workerUrl).href)); } };
+      },
+    },
+  });
+  let installation;
+  listeners.get('install')({ waitUntil: promise => { installation = promise; } });
+  await installation;
+  assert.ok(urls, 'Service worker must precache the app shell');
+  return urls;
+}
+
+function moduleImports(source) {
+  const declarations = source.matchAll(/\b(?:import\s*(?:[^'";]*?\bfrom\s*)?|export\s+(?:\*[^'";]*?|\{[^}]*\})\s*from\s*)(['"])([^'"\n]+)\1/g);
+  const dynamic = [...source.matchAll(/\bimport\s*\(\s*([^)]*)\)/g)].map(([, expression]) => {
+    const literal = /^(['"`])([^'"`\n]+)\1\s*$/.exec(expression);
+    assert.ok(literal && !literal[2].includes('${'), `Use a literal URL for an offline dynamic import: ${expression}`);
+    return literal[2];
+  });
+  return [...Array.from(declarations, match => match[2]), ...dynamic];
+}
+
+test('module discovery follows static, re-exported, and literal dynamic dependencies', () => {
+  assert.deepEqual(moduleImports(`
+    import './side-effect.js';
+    import {
+      example
+    } from './named.js';
+    export * from '../shared.js';
+    export { example } from './re-export.js';
+    import('./lazy.js');
+    const url = import.meta.url;
+  `), ['./side-effect.js', './named.js', '../shared.js', './re-export.js', './lazy.js']);
+  assert.throws(() => moduleImports('import(moduleUrl)'), /literal URL/);
+});
+
+test('release version and installed shell cover local assets and transitive module imports', async () => {
+  assert.ok(html.includes(`<meta name="pwa-version" content="${version}">`));
+  assert.match(html, /watermark\.textContent = `v\$\{version\}`/);
+  assert.ok(html.includes('register(`./service-worker.js?v=${encodeURIComponent(version)}`'));
+
+  const shell = await installedShell();
+  const checked = new Set();
+  const queue = [
+    [base, './'],
+    [base, './index.html'],
+    [base, manifest.start_url],
+    ...manifest.icons.map(icon => [base, icon.src]),
+    ...Array.from(html.matchAll(/\b(?:src|href)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/g),
+      ([, doubleQuoted, singleQuoted, unquoted]) => [base, doubleQuoted ?? singleQuoted ?? unquoted]),
+    ...(await readdir(new URL('audio/', root)))
+      .filter(file => file.endsWith('.mp3'))
+      .map(file => [base, `./audio/${file}${versionQuery}`]),
+  ];
+
+  for (const [parent, reference] of queue) {
+    const url = new URL(reference, parent);
+    if (url.origin !== origin || checked.has(url.href)) continue;
+    checked.add(url.href);
+    url.hash = '';
+    const path = url.pathname.slice(1);
+    const isModule = /\.m?js$/.test(path);
+    const isStyle = path.endsWith('.css');
+    if (isModule || isStyle || path.endsWith('.mp3')) {
+      assert.equal(url.search, versionQuery, `${parent.pathname} references ${reference}`);
+    }
+    assert.ok(shell.has(url.href), `Missing offline asset ${url.pathname}${url.search}`);
+
+    if (isModule) {
+      for (const dependency of moduleImports(await read(path))) {
+        assert.match(dependency, /^(?:\.{1,2}\/|\/)/, `Expected a local URL in ${path}: ${dependency}`);
+        queue.push([url, dependency]);
+      }
+    } else if (isStyle) {
+      const source = await read(path);
+      for (const [, resource, imported] of source.matchAll(/url\(\s*['"]?([^'"\s)]+)['"]?\s*\)|@import\s+['"]([^'"]+)['"]/g)) {
+        const asset = resource ?? imported;
+        if (!asset.startsWith('#')) queue.push([url, asset]);
+      }
+    }
   }
-  for (const asset of ['track.js', 'sound.js', 'jigsaw-view.js']) {
-    assert.ok(app.includes(`./${asset}?v=${version}`));
-    assert.ok(worker.includes(`./${asset}?v=${version}`));
-  }
-  for (const asset of ['jigsaw.js', 'jigsaw-art.js']) {
-    assert.ok(jigsawView.includes(`./${asset}?v=${version}`));
-    assert.ok(worker.includes(`./${asset}?v=${version}`));
+
+  for (const href of shell) {
+    const url = new URL(href);
+    assert.equal(url.origin, origin);
+    if (url.pathname === '/') continue;
+    assert.ok((await readFile(new URL(url.pathname.slice(1), root))).length > 0, `Empty offline asset ${url.pathname}`);
+    if (/\.(?:m?js|css|mp3)$/.test(url.pathname)) assert.equal(url.search, versionQuery, url.pathname);
   }
 });
 

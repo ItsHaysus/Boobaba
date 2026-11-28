@@ -1,5 +1,5 @@
-import { boardPoint, createPuzzle, difficulties, isComplete, pieceEdges, placePiece, puzzleSlot, sceneNames } from './jigsaw.js?v=1.2.20';
-import { artHeight, artWidth, drawTrainScene } from './jigsaw-art.js?v=1.2.20';
+import { boardPoint, createPuzzle, difficulties, isComplete, pieceEdges, placePiece, puzzleSlot, sceneNames } from './jigsaw.js?v=1.2.21';
+import { artHeight, artWidth, drawTrainScene } from './jigsaw-art.js?v=1.2.21';
 
 const padding = .25;
 const oversize = 1 + 2 * padding;
@@ -47,7 +47,7 @@ function cropPiece(art, puzzle, piece) {
   return canvas.toDataURL();
 }
 
-export function createJigsaw(screen, { onHome, sideways }) {
+export function createJigsaw(screen, { onHome, onComplete, sideways }) {
   const selection = screen.querySelector('#jigsaw-selection');
   const play = screen.querySelector('#jigsaw-play');
   const title = screen.querySelector('#jigsaw-title');
@@ -76,6 +76,7 @@ export function createJigsaw(screen, { onHome, sideways }) {
   }
 
   let puzzle;
+  let rewarded;
   let drag;
   let selected;
   let currentScene;
@@ -146,6 +147,10 @@ export function createJigsaw(screen, { onHome, sideways }) {
     selectPiece(undefined);
 
     if (isComplete(puzzle)) {
+      if (!rewarded) {
+        rewarded = true;
+        onComplete?.();
+      }
       status.textContent = 'Puzzle complete!';
       grid.hidden = true;
       outline.hidden = true;
@@ -225,6 +230,7 @@ export function createJigsaw(screen, { onHome, sideways }) {
     event.preventDefault();
     currentScene = scenes.value;
     count = Number(counts.value);
+    rewarded = false;
     startPuzzle();
   });
   back.addEventListener('click', () => {

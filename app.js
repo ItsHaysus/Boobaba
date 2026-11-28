@@ -1,6 +1,7 @@
-import { createJigsaw } from './jigsaw-view.js?v=1.2.20';
-import { createSound } from './sound.js?v=1.2.20';
-import { drawInfiniteTrack } from './track.js?v=1.2.20';
+import { animals, createAlbum } from './album.js?v=1.2.21';
+import { createJigsaw } from './jigsaw-view.js?v=1.2.21';
+import { createSound } from './sound.js?v=1.2.21';
+import { drawInfiniteTrack } from './track.js?v=1.2.21';
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
@@ -15,8 +16,15 @@ import { drawInfiniteTrack } from './track.js?v=1.2.20';
   }).observe(document.body);
 
   const homeScreen = document.querySelector('#home-screen');
+  const albumScreen = document.querySelector('#album-screen');
+  const albumButton = document.querySelector('#album-button');
+  const albumBack = document.querySelector('#album-back');
+  const postcards = document.querySelector('#postcards');
+  const albumEmpty = document.querySelector('#album-empty');
+  const albumGreeting = document.querySelector('#album-greeting');
   const jigsawScreen = document.querySelector('#jigsaw-screen');
   const gameScreen = document.querySelector('#game-screen');
+  const gameBack = document.querySelector('#back-button');
   const goControls = document.querySelector('#go-controls');
   const washControls = document.querySelector('#wash-controls');
   const train = document.querySelector('#train-button');
@@ -38,24 +46,18 @@ import { drawInfiniteTrack } from './track.js?v=1.2.20';
   const washToolButtons = [...document.querySelectorAll('[data-wash-tool]')];
   const scrubButton = document.querySelector('[data-wash-tool="scrub"]');
   const washBubbles = document.querySelector('#wash-bubbles');
-  const animals = [
-    { name: 'Bear', icon: '🐻', greeting: "Hello! I'm Bear." },
-    { name: 'Rabbit', icon: '🐰', greeting: "Hi there! I'm Rabbit." },
-    { name: 'Fox', icon: '🦊', greeting: "Hello, friend! I'm Fox." },
-    { name: 'Panda', icon: '🐼', greeting: "Hi! I'm Panda." },
-    { name: 'Frog', icon: '🐸', greeting: "Hi there! I'm Frog." },
-    { name: 'Cat', icon: '🐱', greeting: "Hello! I'm Cat." },
-  ];
   const washStepLimit = 6;
   const minWhistleInterval = 5000;
   const maxWhistleInterval = 15000;
   const minHouseGap = 4000;
   const maxHouseGap = 10000;
   const audio = createSound();
+  const album = createAlbum();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const portrait = window.matchMedia('(orientation: portrait)');
   const showJigsawSelection = createJigsaw(jigsawScreen, {
     sideways: portrait,
+    onComplete: album.awardCompletion,
     onHome: () => {
       jigsawScreen.hidden = true;
       homeScreen.hidden = false;
@@ -71,6 +73,7 @@ import { drawInfiniteTrack } from './track.js?v=1.2.20';
   let rideFrame;
   let welcomeAnimationFrame;
   let washSteps = 0;
+  let washRewarded = false;
   let scrubGesture;
   let dryTimer;
   let lastFrame;
@@ -334,6 +337,7 @@ import { drawInfiniteTrack } from './track.js?v=1.2.20';
     washControls.hidden = !isWash;
     gameTitle.textContent = isWash ? 'Train Wash!' : 'Tap to go!';
     resetGame();
+    gameBack.focus();
   }
 
   function resetGame() {
@@ -356,6 +360,7 @@ import { drawInfiniteTrack } from './track.js?v=1.2.20';
     selectScrub(false);
     scene.classList.remove('wash-clean', 'wash-wet');
     washSteps = 0;
+    washRewarded = false;
     scene.style.setProperty('--wash-cleanliness', '0');
     washMessage.textContent = 'Pick Scrub and swipe the train!';
     layoutTrack();
@@ -376,18 +381,31 @@ import { drawInfiniteTrack } from './track.js?v=1.2.20';
     scene.classList.toggle('scrub-selected', selected);
   }
 
-  function showWashBubbles() {
-    if (washSteps === washStepLimit) {
+  function showWashBubbles(focusFirst) {
+    window.clearTimeout(dryTimer);
+    scene.classList.remove('wash-wet');
+    if (washRewarded) {
       washSteps = 0;
+      washRewarded = false;
       scene.style.setProperty('--wash-cleanliness', '0');
       scene.classList.remove('wash-clean');
     }
-    const bubbles = Array.from({ length: 36 }, () => document.createElement('span'));
+    const bubbles = Array.from({ length: 36 }, (_, index) => {
+      const bubble = document.createElement('button');
+      bubble.type = 'button';
+      bubble.setAttribute('aria-label', `Pop bubble ${index + 1}`);
+      return bubble;
+    });
     washBubbles.replaceChildren(...bubbles);
-    washMessage.textContent = 'Tap the bubbles to pop them!';
+    if (focusFirst) bubbles[0].focus();
+    washMessage.textContent = 'Pop the bubbles!';
   }
 
   function rinseTrain() {
+    if (washSteps === washStepLimit && !washRewarded) {
+      washRewarded = true;
+      album.awardCompletion();
+    }
     washBubbles.replaceChildren();
     scene.classList.add('wash-wet');
     washMessage.textContent = 'Drip, drop! The train is drying.';
@@ -434,6 +452,36 @@ import { drawInfiniteTrack } from './track.js?v=1.2.20';
   document.querySelectorAll('[data-mode]').forEach(button => {
     button.addEventListener('click', () => openMode(button.dataset.mode));
   });
+  albumButton.addEventListener('click', () => {
+    audio.stopAll();
+    const earned = album.postcards();
+    postcards.replaceChildren(...earned.map(animal => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'postcard';
+      button.setAttribute('aria-label', `Hear ${animal.name}'s greeting`);
+      const icon = document.createElement('span');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = animal.icon;
+      button.append(icon, animal.name);
+      button.addEventListener('click', () => {
+        albumGreeting.textContent = animal.greeting;
+        if (soundsOn) audio.play(animal.name.toLowerCase(), 'voice');
+      });
+      return button;
+    }));
+    albumEmpty.hidden = earned.length > 0;
+    albumGreeting.textContent = '';
+    homeScreen.hidden = true;
+    albumScreen.hidden = false;
+    albumBack.focus();
+  });
+  albumBack.addEventListener('click', () => {
+    audio.stop('voice');
+    albumScreen.hidden = true;
+    homeScreen.hidden = false;
+    albumButton.focus();
+  });
   const welcomeTrain = document.querySelector('#welcome-train');
   welcomeTrain.addEventListener('click', () => {
     cancelAnimationFrame(welcomeAnimationFrame);
@@ -443,10 +491,11 @@ import { drawInfiniteTrack } from './track.js?v=1.2.20';
   });
   welcomeTrain.addEventListener('contextmenu', event => event.preventDefault());
   welcomeTrain.addEventListener('dragstart', event => event.preventDefault());
-  document.querySelector('#back-button').addEventListener('click', () => {
+  gameBack.addEventListener('click', () => {
     gameScreen.hidden = true;
     homeScreen.hidden = false;
     resetGame();
+    homeScreen.querySelector(`[data-mode="${mode}"]`).focus();
   });
   goButton.addEventListener('click', toggleRide);
   train.addEventListener('click', () => {
@@ -462,6 +511,7 @@ import { drawInfiniteTrack } from './track.js?v=1.2.20';
         gameMessage.textContent = `Look for the ${stationFriend.name.toLowerCase()}!`;
         return;
       }
+      album.awardMatch(stationFriend.name, button.value);
       animalPicker.hidden = true;
       stationSign.textContent = 'ALL ABOARD!';
       stationGreeting.textContent = stationFriend.greeting;
@@ -478,18 +528,27 @@ import { drawInfiniteTrack } from './track.js?v=1.2.20';
     });
   });
   washToolButtons.forEach(button => {
-    button.addEventListener('click', () => {
+    button.addEventListener('click', event => {
       const tool = button.dataset.washTool;
       selectScrub(tool === 'scrub');
-      if (tool === 'bubbles') showWashBubbles();
+      if (tool === 'bubbles') showWashBubbles(event.detail === 0);
       else if (tool === 'rinse') rinseTrain();
-      else washMessage.textContent = washSteps === washStepLimit ? 'All clean! Time to rinse.' : 'Swipe the sponge over the train!';
+      else {
+        washBubbles.replaceChildren();
+        washMessage.textContent = washSteps === washStepLimit ? 'All clean! Time to rinse.' : 'Swipe the sponge over the train!';
+      }
       if (soundsOn) audio.play('tap', 'feedback');
     });
   });
   washBubbles.addEventListener('click', event => {
-    if (event.target === washBubbles) return;
-    event.target.classList.add('popped');
+    const bubble = event.target.closest('button');
+    if (!bubble || bubble.disabled) return;
+    const focused = document.activeElement === bubble;
+    bubble.disabled = true;
+    if (focused) {
+      const next = washBubbles.querySelector('button:not(:disabled)');
+      (next ?? washToolButtons[0]).focus();
+    }
     if (soundsOn) audio.play('tap', 'feedback');
   });
   scene.addEventListener('pointerdown', event => {
