@@ -1,6 +1,6 @@
-import { createJigsaw } from './jigsaw-view.js?v=1.2.19';
-import { createSound } from './sound.js?v=1.2.19';
-import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './track.js?v=1.2.19';
+import { createJigsaw } from './jigsaw-view.js?v=1.2.20';
+import { createSound } from './sound.js?v=1.2.20';
+import { drawInfiniteTrack } from './track.js?v=1.2.20';
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
@@ -18,19 +18,13 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
   const jigsawScreen = document.querySelector('#jigsaw-screen');
   const gameScreen = document.querySelector('#game-screen');
   const goControls = document.querySelector('#go-controls');
-  const buildControls = document.querySelector('#build-controls');
   const washControls = document.querySelector('#wash-controls');
   const train = document.querySelector('#train-button');
   const goButton = document.querySelector('#go-button');
   const goLabel = document.querySelector('#go-label');
   const gameTitle = document.querySelector('#game-title');
   const gameMessage = document.querySelector('#game-message');
-  const buildMessage = document.querySelector('#build-message');
   const washMessage = document.querySelector('#wash-message');
-  const rideButton = document.querySelector('#ride-button');
-  const rideLabel = document.querySelector('#ride-label');
-  const undoButton = document.querySelector('#undo-button');
-  const clearButton = document.querySelector('#clear-button');
   const soundToggle = document.querySelector('#sound-toggle');
   const soundIcon = document.querySelector('#sound-icon');
   const stationAnimal = document.querySelector('#station-animal');
@@ -41,7 +35,6 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
   const trackContext = trackCanvas.getContext('2d');
   const animalPicker = document.querySelector('#animal-picker');
   const animalButtons = [...animalPicker.querySelectorAll('button')];
-  const pieceButtons = [...document.querySelectorAll('[data-piece]')];
   const washToolButtons = [...document.querySelectorAll('[data-wash-tool]')];
   const scrubButton = document.querySelector('[data-wash-tool="scrub"]');
   const washBubbles = document.querySelector('#wash-bubbles');
@@ -53,8 +46,6 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
     { name: 'Frog', icon: '🐸', greeting: "Hi there! I'm Frog." },
     { name: 'Cat', icon: '🐱', greeting: "Hello! I'm Cat." },
   ];
-  const pieces = [];
-  const pieceLimit = 8;
   const washStepLimit = 6;
   const minWhistleInterval = 5000;
   const maxWhistleInterval = 15000;
@@ -76,9 +67,6 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
   let activity = 'idle';
   let soundsOn = true;
   let stationFriend = animals[0];
-  let track;
-  let progress = 0;
-  let direction = 1;
   let greeting;
   let rideFrame;
   let welcomeAnimationFrame;
@@ -105,10 +93,6 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
       train.style.setProperty('--train-angle', '0rad');
       return;
     }
-    const { x, y, angle } = trainPosition(track, progress);
-    train.style.left = `${x}px`;
-    train.style.top = `${y}px`;
-    train.style.setProperty('--train-angle', `${angle}rad`);
   }
 
   function positionStation() {
@@ -127,8 +111,7 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
   function renderTrack(width, height) {
     if (!trackContext || mode === 'wash') return;
     trackContext.clearRect(0, 0, width, height);
-    if (mode === 'go') drawInfiniteTrack(trackContext, width, height, worldDistance);
-    else drawTrack(trackContext, track);
+    drawInfiniteTrack(trackContext, width, height, worldDistance);
   }
 
   function randomBetween(min, max) {
@@ -198,7 +181,6 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
   function layoutTrack() {
     const { clientWidth: width, clientHeight: height } = scene;
     if (gameScreen.hidden || !width || !height) return;
-    track = createTrack(width, height, mode === 'build' ? pieces : undefined);
     const scale = window.devicePixelRatio || 1;
     trackCanvas.width = Math.round(width * scale);
     trackCanvas.height = Math.round(height * scale);
@@ -217,19 +199,13 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
   }
   new ResizeObserver(layoutTrack).observe(scene);
 
-  function setDirection(nextDirection) {
-    direction = nextDirection;
-    train.classList.toggle('facing-left', direction === -1);
-  }
-
   function setActivity(nextActivity) {
     activity = nextActivity;
     train.classList.toggle('rolling', activity === 'ride');
     const canStop = activity === 'ride';
-    train.setAttribute('aria-label', mode === 'wash' ? 'Train being washed' : canStop ? 'Stop the train' : mode === 'go' ? 'Train waiting for Go' : 'Start the train');
-    train.disabled = mode === 'wash' || (mode === 'build' && pieces.length === 0) || (mode === 'go' && !canStop);
+    train.setAttribute('aria-label', mode === 'wash' ? 'Train being washed' : canStop ? 'Stop the train' : 'Train waiting for Go');
+    train.disabled = mode === 'wash' || !canStop;
     goLabel.textContent = canStop ? 'Stop' : 'Go!';
-    rideLabel.textContent = canStop ? 'Stop' : 'Ride!';
     if (activity !== 'ride') audio.stop('engine');
   }
 
@@ -280,16 +256,7 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
         showAnimalMatch();
         if (soundsOn) audio.play('arrival', 'feedback');
       }
-      return;
     }
-
-    const duration = reducedMotion.matches ? 1200 : Math.max(1600, track.length * 16);
-    progress = Math.min(1, Math.max(0, progress + direction * elapsed / duration));
-    const reachedEnd = direction === 1 ? progress === 1 : progress === 0;
-    if (!reducedMotion.matches || reachedEnd) positionTrain();
-    if (!reachedEnd) return;
-
-    setDirection(-direction);
   }
 
   function showAnimalMatch() {
@@ -314,9 +281,7 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
   }
 
   function beginRide() {
-    if (mode === 'build' && !track?.length) return;
     const leavingHouse = mode === 'go' && (activity === 'match' || activity === 'greeting');
-    if (mode === 'build' && (progress === 0 || progress === 1)) setDirection(progress === 0 ? 1 : -1);
     if (mode === 'go' && stationDistance === undefined) prepareNextHouse();
     if (mode === 'go' && stationDistance === undefined) return;
     greeting = undefined;
@@ -331,14 +296,12 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
     }
     setActivity('ride');
     gameMessage.textContent = mode === 'go' ? 'Chugga, chugga, choo-choo!' : gameMessage.textContent;
-    if (mode === 'build') buildMessage.textContent = 'Here we go! Choo-choo!';
     resumeGame();
   }
 
   function toggleRide() {
     if (activity === 'ride') {
       stopRide();
-      if (mode === 'build') updateTrackControls();
     } else {
       if (soundsOn) audio.play('tap', 'feedback');
       beginRide();
@@ -365,14 +328,11 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
       return;
     }
     gameScreen.hidden = false;
-    const isBuild = mode === 'build';
     const isWash = mode === 'wash';
-    scene.classList.toggle('build-mode', isBuild);
     scene.classList.toggle('wash-mode', isWash);
-    goControls.hidden = isBuild || isWash;
-    buildControls.hidden = !isBuild;
+    goControls.hidden = isWash;
     washControls.hidden = !isWash;
-    gameTitle.textContent = isBuild ? 'Build a track' : isWash ? 'Train Wash!' : 'Tap to go!';
+    gameTitle.textContent = isWash ? 'Train Wash!' : 'Tap to go!';
     resetGame();
   }
 
@@ -380,13 +340,10 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
     stopRide();
     audio.stopAll();
     cancelWhistleTimer();
-    progress = 0;
     worldDistance = 0;
     stationDistance = undefined;
     stationStopOffset = 0;
     removeDepartingHouse();
-    setDirection(1);
-    pieces.length = 0;
     stationFriend = animals[0];
     stationAnimal.textContent = stationFriend.icon;
     stationSign.textContent = 'HELLO!';
@@ -402,20 +359,7 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
     scene.style.setProperty('--wash-cleanliness', '0');
     washMessage.textContent = 'Pick Scrub and swipe the train!';
     layoutTrack();
-    updateTrackControls();
     scheduleWhistle();
-  }
-
-  function updateTrackControls() {
-    const count = pieces.length;
-    rideButton.disabled = undoButton.disabled = clearButton.disabled = count === 0;
-    const trainCanStop = activity === 'ride';
-    train.disabled = mode === 'wash' || (mode === 'build' && count === 0) || (mode === 'go' && !trainCanStop);
-    train.setAttribute('aria-label', mode === 'wash' ? 'Train being washed' : trainCanStop ? 'Stop the train' : mode === 'go' ? 'Train waiting for Go' : 'Start the train');
-    pieceButtons.forEach(button => { button.disabled = count === pieceLimit; });
-    buildMessage.textContent = count
-      ? `${count} of ${pieceLimit} pieces. ${count === pieceLimit ? 'Ready to ride!' : 'Add more or ride!'}`
-      : 'Tap a piece to start your track!';
   }
 
   function stopScrub() {
@@ -487,14 +431,6 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
     if (soundsOn) audio.play(washSteps === washStepLimit ? 'arrival' : 'tap', 'feedback');
   }
 
-  function trackEdited() {
-    stopRide();
-    progress = 0;
-    setDirection(1);
-    layoutTrack();
-    updateTrackControls();
-  }
-
   document.querySelectorAll('[data-mode]').forEach(button => {
     button.addEventListener('click', () => openMode(button.dataset.mode));
   });
@@ -514,7 +450,7 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
   });
   goButton.addEventListener('click', toggleRide);
   train.addEventListener('click', () => {
-    if (mode === 'build' || activity === 'ride') toggleRide();
+    if (activity === 'ride') toggleRide();
   });
   document.querySelector('#whistle-button').addEventListener('click', () => {
     playWhistle();
@@ -539,14 +475,6 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
       }
       resumeGame();
       goButton.focus();
-    });
-  });
-  pieceButtons.forEach(button => {
-    button.addEventListener('click', () => {
-      if (pieces.length >= pieceLimit) return;
-      pieces.push(button.dataset.piece);
-      trackEdited();
-      if (soundsOn) audio.play('tap', 'feedback');
     });
   });
   washToolButtons.forEach(button => {
@@ -576,15 +504,6 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
       if (scrubGesture?.id === event.pointerId) stopScrub();
     });
   }
-  rideButton.addEventListener('click', toggleRide);
-  undoButton.addEventListener('click', () => {
-    pieces.pop();
-    trackEdited();
-  });
-  clearButton.addEventListener('click', () => {
-    pieces.length = 0;
-    trackEdited();
-  });
   soundToggle.addEventListener('click', () => {
     soundsOn = !soundsOn;
     soundToggle.setAttribute('aria-pressed', String(soundsOn));
@@ -633,5 +552,4 @@ import { createTrack, drawInfiniteTrack, drawTrack, trainPosition } from './trac
     }
   });
 
-  updateTrackControls();
 })();

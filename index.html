@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#e9f7ff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131f2e" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A gentle little train game for curious toddlers.">
-  <meta name="pwa-version" content="1.2.19">
+  <meta name="pwa-version" content="1.2.20">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Boo-baba!">
@@ -16,7 +16,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=1.2.19">
+  <link rel="stylesheet" href="./styles.css?v=1.2.20">
   <script>
     const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     if (localPreview || navigator.standalone || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) {
@@ -66,12 +66,6 @@
             <span class="mode-art" aria-hidden="true"><img src="./train-transparent.png" alt=""></span>
             <span class="mode-name">Tap to go!</span>
             <span class="mode-hint">Meet and match animals</span>
-            <span class="mode-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="mode-card build-card" type="button" data-mode="build">
-            <span class="mode-art" aria-hidden="true">🛤️</span>
-            <span class="mode-name">Build a track</span>
-            <span class="mode-hint">Mix pieces and test your track</span>
             <span class="mode-arrow" aria-hidden="true">›</span>
           </button>
           <button class="mode-card wash-card" type="button" data-mode="wash">
@@ -127,22 +121,6 @@
             <button class="piece-button" type="button"></button>
             <button class="piece-button" type="button"></button>
           </div>
-        </div>
-
-        <div id="build-controls" class="game-controls" hidden>
-          <p id="build-message" class="game-message" aria-live="polite">Tap a track piece to add it!</p>
-          <div class="piece-picker" role="group" aria-label="Add track pieces">
-            <button class="piece-button" type="button" data-piece="straight"><span aria-hidden="true">━</span><span>Straight</span></button>
-            <button class="piece-button" type="button" data-piece="curve"><span aria-hidden="true">⌒</span><span>Curvy</span></button>
-            <button class="piece-button" type="button" data-piece="bridge"><span aria-hidden="true">🌉</span><span>Bridge</span></button>
-          </div>
-          <div class="build-actions">
-            <button class="small-play-button" id="undo-button" type="button" disabled>↶ Undo</button>
-            <button class="small-play-button clear-button" id="clear-button" type="button" disabled>Clear</button>
-          </div>
-          <button class="big-button ride-button" id="ride-button" type="button" disabled>
-            <img class="train-button-icon" src="./train-transparent.png" alt=""><span id="ride-label">Ride!</span>
-          </button>
         </div>
 
         <div id="wash-controls" class="game-controls wash-controls" hidden>
@@ -211,7 +189,7 @@
       <span id="version-watermark" class="version-watermark" aria-label="App version"></span>
     </footer>
   </div>
-  <script type="module" src="./app.js?v=1.2.19"></script>
+  <script type="module" src="./app.js?v=1.2.20"></script>
   <script>
     (() => {
       const version = document.querySelector('meta[name="pwa-version"]').content;

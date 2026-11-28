@@ -1,5 +1,5 @@
-import { boardPoint, createPuzzle, difficulties, isComplete, pieceEdges, placePiece, puzzleSlot, sceneNames } from './jigsaw.js?v=1.2.19';
-import { artHeight, artWidth, drawTrainScene } from './jigsaw-art.js?v=1.2.19';
+import { boardPoint, createPuzzle, difficulties, isComplete, pieceEdges, placePiece, puzzleSlot, sceneNames } from './jigsaw.js?v=1.2.20';
+import { artHeight, artWidth, drawTrainScene } from './jigsaw-art.js?v=1.2.20';
 
 const padding = .25;
 const oversize = 1 + 2 * padding;

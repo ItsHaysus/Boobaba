@@ -187,7 +187,6 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
 }
 .mode-card:active, .big-button:active, .piece-button:active, .wash-tool:active, .small-play-button:active { transform: translateY(3px); box-shadow: none; }
 .go-card { background: #fff0be; }
-.build-card { background: #d7f4e4; }
 .wash-card { background: #d9f3ff; }
 .mode-art { font-size: 2.8rem; line-height: 1.1; }
 .mode-art img { width: 70px; height: 54px; object-fit: contain; vertical-align: middle; }
@@ -327,7 +326,6 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   transform: translate(-50%, -98%) rotate(var(--train-angle, 0rad));
   transform-origin: 50% 98%;
 }
-.build-mode .train-button { width: 72px; }
 .train-button:disabled { cursor: default; }
 .train-button img {
   width: 100%;
@@ -336,7 +334,6 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   filter: drop-shadow(0 4px 2px rgba(46, 91, 114, .18));
   transform: scaleX(var(--train-facing, 1));
 }
-.train-button.facing-left { --train-facing: -1; --chimney: 44%; --steam-drift: 28px; }
 .train-button.rolling img { animation: train-chug .27s ease-in-out infinite alternate; }
 .train-button.rolling::before {
   position: absolute;
@@ -525,9 +522,6 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   transition: transform .12s, box-shadow .12s, opacity .12s;
 }
 .whistle-button { background: #43b7e6; }
-.ride-button { background: #59bf8c; }
-.ride-button:disabled { opacity: .48; cursor: default; }
-.big-button .train-button-icon { width: 50px; height: 40px; object-fit: contain; }
 .small-play-button {
   min-height: 52px;
   margin: 10px 4px 0;
@@ -542,7 +536,6 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   cursor: pointer;
   transition: transform .12s, box-shadow .12s;
 }
-.piece-picker { display: flex; justify-content: center; gap: 10px; }
 .piece-button {
   min-width: 92px;
   min-height: 76px;
@@ -562,7 +555,6 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   cursor: pointer;
   transition: transform .12s, box-shadow .12s;
 }
-.piece-button span:first-child { color: #8c6448; font-size: 1.8rem; line-height: 1; }
 .wash-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .wash-tool {
   min-width: 0;
@@ -584,8 +576,6 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   transition: transform .12s, box-shadow .12s;
 }
 .wash-tool span:first-child { font-size: 1.8rem; line-height: 1; }
-.build-actions { margin-top: 4px; }
-.clear-button { background: #fff; }
 footer {
   position: relative;
   min-height: 34px;
@@ -618,13 +608,10 @@ footer span { padding: 0 4px; }
     box-shadow: 0 4px 0 #0c1622;
     color: #d3edff;
   }
-  .piece-button span:first-child { color: #e2b78f; }
   .mode-card { color: #f5f3eb; box-shadow: 0 6px 0 #0c1622; }
   .go-card { background: #534526; }
-  .build-card { background: #22483e; }
   .mode-hint, .mode-arrow { color: #d0dcd9; }
   .whistle-button { background: #20698e; }
-  .ride-button { background: #287454; }
 
   .welcome-art { background: linear-gradient(180deg, #213a60 0%, #385573 76%, #2e594b 76%); }
   .welcome-art::after { background: #25483e; }
@@ -644,7 +631,6 @@ footer span { padding: 0 4px; }
   .mode-picker { gap: 10px; }
   .mode-card { min-height: 144px; padding-right: 6px; padding-left: 6px; }
   .mode-hint { font-size: .7rem; }
-  .piece-picker { gap: 7px; }
   .piece-button { min-width: 83px; }
 }
 
@@ -745,15 +731,9 @@ footer span { padding: 0 4px; }
 .installed #go-controls .whistle-button { flex: 2 1 170px; }
 .installed #go-controls #go-button { flex: 0 1 110px; }
 .installed #go-controls .animal-picker { flex: 1 1 180px; }
-.installed #build-controls .game-message { flex: 1 1 100px; }
-.installed #build-controls .piece-picker { flex: 2 1 230px; }
-.installed #build-controls .build-actions { flex: 1 1 130px; }
-.installed #build-controls .ride-button { flex: 1 1 100px; }
 .installed #wash-controls .game-message { flex: 0 1 145px; }
 .installed #wash-controls .wash-picker { flex: 1 1 240px; }
-.installed .piece-picker,
-.installed .animal-picker,
-.installed .build-actions { display: flex; justify-content: center; gap: 6px; margin: 0; }
+.installed .animal-picker { display: flex; justify-content: center; gap: 6px; margin: 0; }
 .installed .piece-button { min-width: 0; min-height: 54px; flex: 1; padding: 4px; }
 .installed .wash-tool { min-height: 58px; padding: 4px 1px; border-radius: 13px; font-size: .6rem; }
 .installed .wash-tool span:first-child { font-size: 1.5rem; }
@@ -780,7 +760,7 @@ footer span { padding: 0 4px; }
 }
 
 .jigsaw-card { background: #d9f4da; }
-.installed .mode-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.installed .mode-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .installed .mode-picker .mode-arrow { display: none; }
 
 .jigsaw-screen {
