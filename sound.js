@@ -7,6 +7,8 @@ function requestPlaybackAudioSession() {
 }
 
 export function createSound() {
+  if (globalThis.__BOOBABA_NATIVE__) return createMediaSound();
+
   const AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext;
   if (!AudioContext) return createMediaSound();
 

@@ -207,6 +207,7 @@
       const watermark = document.getElementById('version-watermark');
       watermark.textContent = `v${version}`;
       watermark.setAttribute('aria-label', `App version ${version}`);
+      if (window.__BOOBABA_NATIVE__) return;
       if (!('serviceWorker' in navigator)) return;
       let reloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {

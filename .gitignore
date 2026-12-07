@@ -1,6 +1,9 @@
 # Dependencies and generated output
 node_modules/
 coverage/
+ios/build/
+**/xcuserdata/
+*.xcuserstate
 
 # Local environment and logs
 .env

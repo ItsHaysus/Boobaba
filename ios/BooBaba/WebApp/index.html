@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#e9f7ff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131f2e" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="A gentle little train game for curious toddlers.">
+  <meta name="pwa-version" content="1.2.21">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Boo-baba!">
+  <title>Boo-baba! — Little Train Play</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <link rel="stylesheet" href="./styles.css?v=1.2.21">
+  <script>
+    const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+    if (localPreview || navigator.standalone || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) {
+      document.documentElement.classList.add('installed');
+    }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Boo-baba! home">
+        <img class="brand-train" src="./train-transparent.png" alt="">
+        <span>Boo-baba!</span>
+      </a>
+      <button class="sound-toggle installed-only" id="sound-toggle" type="button" aria-pressed="true" aria-label="Turn sounds off">
+        <span id="sound-icon" aria-hidden="true">🔊</span>
+      </button>
+    </header>
+
+    <aside class="install-guide" aria-labelledby="install-title">
+      <h1 id="install-title">Install Boo-baba! to play</h1>
+      <p>Open this page in Safari on your iPhone or iPad.</p>
+      <ol>
+        <li>Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</li>
+        <li>Turn on <strong>Open as Web App</strong> if it appears. Tap <strong>Add</strong>.</li>
+        <li>Tap <strong>Boo-baba!</strong> on your Home Screen to play.</li>
+      </ol>
+    </aside>
+
+    <main class="installed-only">
+      <section id="home-screen" class="screen home-screen" aria-labelledby="welcome-title">
+        <div class="welcome-art">
+          <span class="cloud cloud-one" aria-hidden="true">☁️</span><span class="cloud cloud-two" aria-hidden="true">☁️</span>
+          <button class="welcome-train-button" id="welcome-train" type="button" aria-label="Play the train whistle">
+            <img class="welcome-train" src="./train-transparent.png" alt="" draggable="false">
+          </button>
+          <span class="welcome-hill" aria-hidden="true"></span>
+        </div>
+        <div class="welcome-copy">
+          <p class="eyebrow">ALL ABOARD, LITTLE FRIEND!</p>
+          <h1 id="welcome-title">Where shall we go?</h1>
+          <p class="intro">Pick a train game. You can play any way you like.</p>
+        </div>
+        <div class="mode-picker" role="group" aria-label="Choose a train game">
+          <button class="mode-card go-card" type="button" data-mode="go">
+            <span class="mode-art" aria-hidden="true"><img src="./train-transparent.png" alt=""></span>
+            <span class="mode-name">Tap to go!</span>
+            <span class="mode-hint">Meet and match animals</span>
+            <span class="mode-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="mode-card wash-card" type="button" data-mode="wash">
+            <span class="mode-art" aria-hidden="true">🚿</span>
+            <span class="mode-name">Train Wash!</span>
+            <span class="mode-hint">Bubbles, scrub, rinse</span>
+            <span class="mode-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="mode-card jigsaw-card" type="button" data-mode="jigsaw">
+            <span class="mode-art" aria-hidden="true">🧩</span>
+            <span class="mode-name">Train jigsaw</span>
+            <span class="mode-hint">Put the picture together</span>
+            <span class="mode-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+        <button class="small-play-button album-button" id="album-button" type="button"><span aria-hidden="true">💌</span> Animal album</button>
+      </section>
+
+      <section id="album-screen" class="screen album-screen" aria-labelledby="album-title" hidden>
+        <header class="album-heading">
+          <button class="back-button" id="album-back" type="button" aria-label="Back to games">←</button>
+          <h1 id="album-title">Animal album</h1>
+        </header>
+        <p id="album-empty">Postcards from your train adventures will appear here.</p>
+        <div class="postcards" id="postcards"></div>
+        <p class="album-greeting" id="album-greeting" role="status"></p>
+      </section>
+
+      <section id="game-screen" class="screen game-screen" aria-labelledby="game-title" hidden>
+        <div class="game-heading">
+          <button class="back-button" id="back-button" type="button" aria-label="Back to games">←</button>
+          <h1 class="visually-hidden" id="game-title">Tap to go!</h1>
+        </div>
+
+        <div class="scene" id="scene">
+          <div class="sun" aria-hidden="true">☀️</div>
+          <div class="scene-cloud scene-cloud-one" aria-hidden="true">☁️</div>
+          <div class="scene-cloud scene-cloud-two" aria-hidden="true">☁️</div>
+          <div class="station" id="station" aria-live="polite">
+            <span class="station-sign" id="station-sign">HELLO!</span>
+            <span class="station-animal" id="station-animal" aria-hidden="true">🐻</span>
+            <span class="station-greeting" id="station-greeting" hidden></span>
+          </div>
+          <canvas class="track" id="track" aria-hidden="true"></canvas>
+          <button class="train-button" id="train-button" type="button" aria-label="Start the train">
+            <img src="./train-transparent.png" alt="" draggable="false">
+            <span class="train-dirt" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </span>
+            <span class="train-wet" aria-hidden="true">💧</span>
+            <span class="wash-sponge" aria-hidden="true"></span>
+          </button>
+          <div class="flowers" aria-hidden="true">🌼　🌷　🌼　🌱　🌷　🌼</div>
+          <div class="wash-bubbles" id="wash-bubbles" role="group" aria-label="Bubbles to pop"></div>
+        </div>
+
+        <div id="go-controls" class="game-controls">
+          <p id="game-message" class="game-message" aria-live="polite">Tap the train!</p>
+          <button class="big-button whistle-button" id="whistle-button" type="button">🎵 Blow the whistle!</button>
+          <button class="small-play-button" id="go-button" type="button">
+            <span id="go-label">Go!</span>
+          </button>
+          <div class="animal-picker" id="animal-picker" role="group" aria-label="Match the animal at the station" hidden>
+            <button class="piece-button" type="button"></button>
+            <button class="piece-button" type="button"></button>
+            <button class="piece-button" type="button"></button>
+          </div>
+        </div>
+
+        <div id="wash-controls" class="game-controls wash-controls" hidden>
+          <p id="wash-message" class="game-message" aria-live="polite">Pick Scrub and swipe the train!</p>
+          <div class="wash-picker" role="group" aria-label="Wash the train">
+            <button class="wash-tool" type="button" data-wash-tool="bubbles" aria-label="Add bubbles">
+              <span aria-hidden="true">🫧</span><span>Bubbles</span>
+            </button>
+            <button class="wash-tool" type="button" data-wash-tool="scrub" aria-label="Scrub the train" aria-pressed="false">
+              <span aria-hidden="true">🧽</span><span>Scrub</span>
+            </button>
+            <button class="wash-tool" type="button" data-wash-tool="rinse" aria-label="Rinse the train">
+              <span aria-hidden="true">🚿</span><span>Rinse</span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="jigsaw-screen" class="screen jigsaw-screen" aria-labelledby="jigsaw-title" hidden>
+        <header class="jigsaw-heading">
+          <button class="back-button" id="jigsaw-back" type="button" aria-label="Go back">←</button>
+          <h1 id="jigsaw-title">Train jigsaw</h1>
+        </header>
+        <form id="jigsaw-selection" class="jigsaw-selection">
+          <fieldset class="jigsaw-scenes">
+            <legend>Choose a scene</legend>
+            <label><input type="radio" name="scene" value="steam" checked><img alt="">Steam locomotive</label>
+            <label><input type="radio" name="scene" value="passenger"><img alt="">Passenger train</label>
+            <label><input type="radio" name="scene" value="freight"><img alt="">Freight train</label>
+          </fieldset>
+          <div class="jigsaw-selection-actions">
+            <fieldset class="jigsaw-counts">
+              <legend>Difficulty</legend>
+              <label><input type="radio" name="difficulty" value="6" checked>6 pieces</label>
+              <label><input type="radio" name="difficulty" value="12">12 pieces</label>
+              <label><input type="radio" name="difficulty" value="24">24 pieces</label>
+              <label><input type="radio" name="difficulty" value="48">48 pieces</label>
+            </fieldset>
+            <button class="small-play-button" type="submit">Play</button>
+          </div>
+        </form>
+        <div id="jigsaw-play" class="jigsaw-play" hidden>
+          <div class="jigsaw-controls">
+            <p id="jigsaw-status" role="status"></p>
+            <button class="small-play-button" id="jigsaw-reference-toggle" type="button" aria-pressed="false">Reference image</button>
+            <button class="small-play-button" id="jigsaw-restart" type="button">Restart</button>
+          </div>
+          <div class="jigsaw-workspace">
+            <div id="jigsaw-board" class="jigsaw-board" role="group" aria-label="Puzzle board">
+              <img id="jigsaw-reference" alt="" draggable="false" hidden>
+              <canvas id="jigsaw-outline" width="960" height="600" aria-hidden="true"></canvas>
+              <div id="jigsaw-grid" class="jigsaw-grid"></div>
+              <div id="jigsaw-placed" aria-hidden="true"></div>
+              <img id="jigsaw-ghost" alt="" draggable="false" hidden>
+            </div>
+            <div id="jigsaw-tray" class="jigsaw-tray" role="group" aria-label="Shuffled pieces"></div>
+            <div id="jigsaw-complete" class="jigsaw-complete" hidden>
+              <button class="small-play-button" id="jigsaw-replay" type="button">Play again</button>
+              <button class="small-play-button" id="jigsaw-choose-again" type="button">Choose a puzzle</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span class="footer-message"><span aria-hidden="true">🌈</span> Just play. No wrong way. <span aria-hidden="true">🌈</span></span>
+      <span id="version-watermark" class="version-watermark" aria-label="App version"></span>
+    </footer>
+  </div>
+  <script type="module" src="./app.js?v=1.2.21"></script>
+  <script>
+    (() => {
+      const version = document.querySelector('meta[name="pwa-version"]').content;
+      const watermark = document.getElementById('version-watermark');
+      watermark.textContent = `v${version}`;
+      watermark.setAttribute('aria-label', `App version ${version}`);
+      if (window.__BOOBABA_NATIVE__) return;
+      if (!('serviceWorker' in navigator)) return;
+      let reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloading) return;
+        reloading = true;
+        window.location.reload();
+      });
+      window.addEventListener('load', async () => {
+        try {
+          const registration = await navigator.serviceWorker.register(`./service-worker.js?v=${encodeURIComponent(version)}`, { updateViaCache: 'none' });
+          const update = () => registration.update().catch(error => console.error('Boo-baba update check failed:', error));
+          update();
+          window.addEventListener('pageshow', update);
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') update();
+          });
+        } catch (error) {
+          console.error('Boo-baba offline setup failed:', error);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

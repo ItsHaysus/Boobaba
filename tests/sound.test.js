@@ -184,3 +184,19 @@ test('a greeting settles when it finishes, is muted, or cannot play', async t =>
   assert.match(voice.src, /cat\.mp3/);
   assert.equal(instances.length, 1);
 });
+
+test('the native app uses bundled media playback instead of fetching audio', async t => {
+  const instances = mockAudio(t);
+  const { contexts, requests } = mockWebAudio(t);
+  globalThis.__BOOBABA_NATIVE__ = true;
+  t.after(() => { delete globalThis.__BOOBABA_NATIVE__; });
+
+  const sound = createSound();
+  const playback = sound.play('whistle', 'whistle');
+
+  assert.equal(contexts.length, 0);
+  assert.equal(requests.length, 0);
+  assert.match(instances[0].src, /whistle\.mp3/);
+  instances[0].dispatchEvent(new Event('ended'));
+  await playback;
+});

@@ -42,6 +42,12 @@ Boo-baba! is a static site and has no build step. The workflow in `.github/workf
 
 To enable it, open the repository's **Settings → Pages** and select **GitHub Actions** as the build and deployment source. After the first successful workflow run, use the Pages URL shown in the repository settings to install the PWA.
 
+## Build the native iOS app
+
+The `ios/BooBaba.xcodeproj` project packages the game files in the app bundle and presents them in a native `WKWebView`, so the games and audio work offline. To build an installable IPA, open the project in Xcode, select your Apple Developer team under **Signing & Capabilities**, choose a real iPhone or iPad (or **Any iOS Device**), then use **Product → Archive** and distribute the archive as an App Store Connect or development build. An Apple signing identity and provisioning profile are required to install or distribute the IPA.
+
+The `ios/BooBaba/WebApp` folder is the app's bundled copy of the web game. When updating the game, copy the updated page, styles, JavaScript modules, train image, and audio clips into that folder as well.
+
 ## License
 
 Boo-baba! is distributed under the MIT License. See [LICENSE](./LICENSE).
