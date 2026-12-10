@@ -1,6 +1,7 @@
-import { boardPoint, createPuzzle, difficulties, isComplete, pieceEdges, placePiece, puzzleSlot, sceneNames } from './jigsaw.js?v=1.2.21';
-import { artHeight, artWidth, drawTrainScene } from './jigsaw-art.js?v=1.2.21';
+import { boardPoint, createPuzzle, difficulties, isComplete, pieceEdges, placePiece, puzzleSlot, sceneNames } from './jigsaw.js?v=1.2.23';
 
+const artWidth = 960;
+const artHeight = 600;
 const padding = .25;
 const oversize = 1 + 2 * padding;
 
@@ -63,18 +64,16 @@ export function createJigsaw(screen, { onHome, onComplete, sideways }) {
   const referenceButton = screen.querySelector('#jigsaw-reference-toggle');
   const restart = screen.querySelector('#jigsaw-restart');
   const complete = screen.querySelector('#jigsaw-complete');
+  const selectionStatus = screen.querySelector('#jigsaw-selection-status');
   const replay = screen.querySelector('#jigsaw-replay');
   const scenes = selection.elements.scene;
   const counts = selection.elements.difficulty;
-  const art = document.createElement('canvas');
   const images = new Map();
   for (const radio of scenes) {
-    drawTrainScene(art, radio.value);
-    const image = art.toDataURL();
-    images.set(radio.value, image);
-    radio.labels[0].querySelector('img').src = image;
+    images.set(radio.value, radio.labels[0].querySelector('img'));
   }
 
+  let selectionRequest = 0;
   let puzzle;
   let rewarded;
   let drag;
@@ -106,10 +105,12 @@ export function createJigsaw(screen, { onHome, onComplete, sideways }) {
   }
 
   function showSelection() {
+    selectionRequest++;
     clearDrag();
     selectPiece(undefined);
     play.hidden = true;
     selection.hidden = false;
+    selectionStatus.hidden = true;
     title.textContent = 'Train jigsaw';
     selection.querySelector('[name=scene]:checked').focus();
   }
@@ -181,7 +182,8 @@ export function createJigsaw(screen, { onHome, onComplete, sideways }) {
     restart.hidden = referenceButton.hidden = false;
     title.textContent = sceneNames[currentScene];
     status.textContent = 'Tap or drag a piece!';
-    reference.src = images.get(currentScene);
+    const art = images.get(currentScene);
+    reference.src = art.src;
     reference.alt = sceneNames[currentScene];
     reference.classList.remove('finished');
     const { showGuide } = difficulties[count];
@@ -189,7 +191,6 @@ export function createJigsaw(screen, { onHome, onComplete, sideways }) {
     setReference(showGuide);
     play.style.setProperty('--jigsaw-columns', columns);
     play.style.setProperty('--jigsaw-rows', rows);
-    drawTrainScene(art, currentScene);
     pieceImages = Array.from({ length: count }, (_, piece) => cropPiece(art, puzzle, piece));
     placed.replaceChildren();
 
@@ -226,16 +227,36 @@ export function createJigsaw(screen, { onHome, onComplete, sideways }) {
     trayButtons[0].focus({ preventScroll: true });
   }
 
-  selection.addEventListener('submit', event => {
+  selection.addEventListener('change', () => {
+    selectionRequest++;
+    selectionStatus.hidden = true;
+  });
+  selection.addEventListener('submit', async event => {
     event.preventDefault();
-    currentScene = scenes.value;
-    count = Number(counts.value);
+    const request = ++selectionRequest;
+    const scene = scenes.value;
+    const difficulty = Number(counts.value);
+    selectionStatus.hidden = true;
+    try {
+      await images.get(scene).decode();
+    } catch {
+      if (request !== selectionRequest) return;
+      selectionStatus.textContent = 'This picture could not load. Try another one.';
+      selectionStatus.hidden = false;
+      return;
+    }
+    if (request !== selectionRequest) return;
+    currentScene = scene;
+    count = difficulty;
     rewarded = false;
     startPuzzle();
   });
   back.addEventListener('click', () => {
     if (selection.hidden) showSelection();
-    else onHome();
+    else {
+      selectionRequest++;
+      onHome();
+    }
   });
   restart.addEventListener('click', startPuzzle);
   replay.addEventListener('click', startPuzzle);

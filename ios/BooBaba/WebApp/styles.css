@@ -141,27 +141,13 @@ main { flex: 1; display: flex; flex-direction: column; }
 }
 .welcome-train-button:active .welcome-train { transform: translateY(3px); }
 .welcome-train-button.animating .welcome-train {
-  animation: welcome-train-whistle .72s ease-in-out both;
-}
-.welcome-train-button.animating::after {
-  position: absolute;
-  top: 0;
-  right: 13%;
-  pointer-events: none;
-  content: "🎵";
-  font-size: 1.55rem;
-  animation: welcome-whistle-note .9s ease-out both;
+  transform-origin: center 95%;
+  animation: welcome-train-whistle .98s ease-in-out both;
 }
 @keyframes welcome-train-whistle {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  28% { transform: translateY(-9px) rotate(-4deg); }
-  58% { transform: translateY(1px) rotate(3deg); }
-  78% { transform: translateY(-4px) rotate(-2deg); }
-}
-@keyframes welcome-whistle-note {
-  0% { transform: translate(0, 0) scale(.7); opacity: 0; }
-  18% { opacity: 1; }
-  100% { transform: translate(18px, -42px) scale(1.25); opacity: 0; }
+  0%, 32%, 100% { transform: none; }
+  12% { transform: rotate(-2deg); }
+  58% { transform: rotate(-3deg); }
 }
 
 .welcome-copy { text-align: center; padding: 17px 4px 8px; }
@@ -279,7 +265,23 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   white-space: nowrap;
   transform: translateX(-50%);
 }
-.station-animal { position: relative; z-index: 2; margin-bottom: -2px; font-size: 2.1rem; }
+.animal-portrait { display: block; width: 44px; height: 44px; object-fit: cover; border-radius: 50%; }
+.station-animal {
+  position: relative;
+  z-index: 2;
+  width: 51px;
+  height: 51px;
+  margin-bottom: 3px;
+  border: 2px solid #fff;
+}
+.scene.greeting .station-animal {
+  box-shadow: 0 0 0 3px #ffe8a8;
+  animation: animal-hello .45s ease-out both;
+}
+@keyframes animal-hello {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(-6px) scale(1.08); }
+}
 .station-greeting {
   position: absolute;
   z-index: 3;
@@ -313,6 +315,7 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   pointer-events: none;
 }
 .train-button {
+  --wheel-revolution: .98s;
   position: absolute;
   z-index: 3;
   top: calc(100% - 64px);
@@ -331,34 +334,74 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   transform-origin: 50% 98%;
 }
 .train-button:disabled { cursor: default; }
-.train-button img {
+.train-button :is(.train-still, .train-motion) {
   width: 100%;
   height: auto;
-  object-fit: contain;
+  display: block;
+  pointer-events: none;
   filter: drop-shadow(0 4px 2px rgba(46, 91, 114, .18));
-  transform: scaleX(var(--train-facing, 1));
 }
-.train-button.rolling img { animation: train-chug .27s ease-in-out infinite alternate; }
-.train-button.rolling::before {
+.train-button .train-still, .wash-mode .train-button .train-motion { display: none; }
+.wash-mode .train-button .train-still { display: block; }
+.train-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: train-wheel-turn var(--wheel-revolution) linear infinite paused;
+}
+.train-coupling {
+  transform-box: fill-box;
+  transform-origin: 19px center;
+  animation: train-coupling-turn var(--wheel-revolution) linear infinite paused;
+}
+.train-body { animation: train-suspension .49s ease-in-out infinite paused; }
+.scene:not(.motion-paused) .train-button.rolling :is(.train-wheel, .train-coupling, .train-body) {
+  animation-play-state: running;
+}
+@keyframes train-wheel-turn {
+  to { transform: rotate(1turn); }
+}
+@keyframes train-coupling-turn {
+  from { transform: rotate(0turn) translateY(-18px) rotate(0turn); }
+  to { transform: rotate(1turn) translateY(-18px) rotate(-1turn); }
+}
+@keyframes train-suspension {
+  50% { transform: translateY(-7px); }
+}
+.train-steam, .whistle-steam {
   position: absolute;
   z-index: 1;
-  top: 4%;
-  left: var(--chimney, 56%);
-  width: 16%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 9px 3px 0 -3px #fff, -5px -5px 0 -3px #fff;
+  top: 17%;
+  left: 81%;
+  width: 12%;
   pointer-events: none;
+}
+:is(.train-steam, .whistle-steam)::before,
+:is(.train-steam, .whistle-steam)::after {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 48% 52% 56% 44%;
+  background: #fff8e8;
+  box-shadow: -.28em .12em 0 -.04em #fff8e8, .25em .06em 0 -.1em #fff8e8;
+  font-size: .6rem;
+  opacity: 0;
   content: "";
-  animation: train-steam .85s ease-out infinite;
 }
-@keyframes train-chug {
-  to { transform: translateY(-3px) scaleX(var(--train-facing, 1)); }
+.scene:not(.motion-paused) .rolling .train-steam::before { animation: steam-trail .98s ease-out infinite; }
+.scene:not(.motion-paused) .rolling .train-steam::after { animation: steam-trail .98s .49s ease-out infinite; }
+.welcome-train-button.animating .whistle-steam::before,
+.scene.whistling .whistle-steam::before { animation: whistle-puff .42s .05s ease-out both; }
+.welcome-train-button.animating .whistle-steam::after,
+.scene.whistling .whistle-steam::after { animation: whistle-puff .64s .39s ease-out both; }
+@keyframes steam-trail {
+  from { transform: translate(-50%, -55%) scale(.42); opacity: .88; }
+  to { transform: translate(-210%, -220%) scale(1.36); opacity: 0; }
 }
-@keyframes train-steam {
-  from { transform: translate(-50%, 0) scale(.45); opacity: .9; }
-  to { transform: translate(calc(var(--steam-drift, -28px) - 50%), -32px) scale(1.35); opacity: 0; }
+@keyframes whistle-puff {
+  from { transform: translate(-50%, -55%) scale(.48); opacity: 0; }
+  22% { opacity: 1; }
+  to { transform: translate(-110%, -240%) scale(1.65); opacity: 0; }
 }
 .grass-art { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; width: 100%; height: 64px; pointer-events: none; }
 .grass-blades { fill: #55a96b; opacity: .9; }
@@ -411,7 +454,7 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
 .train-dirt span:nth-child(1) { top: 31%; left: 31%; }
 .train-dirt span:nth-child(2) { top: 43%; left: 54%; }
 .train-dirt span:nth-child(3) { top: 58%; left: 38%; }
-.train-dirt span:nth-child(4) { top: 28%; left: 68%; }
+.train-dirt span:nth-child(4) { top: 39%; left: 68%; }
 .train-dirt span:nth-child(5) { top: 60%; left: 72%; }
 .wash-bubbles {
   position: absolute;
@@ -437,26 +480,37 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   box-shadow: inset 0 0 9px #fff, 0 2px 5px #28415c40;
   animation: wash-bubbles 3s ease-out both;
 }
-.wash-bubbles button:disabled { visibility: hidden; }
 .wash-bubbles button:focus-visible { opacity: 1; animation: none; }
 .wash-bubbles button:nth-child(3n + 1) { width: clamp(24px, 32%, 38px); animation-delay: .12s; }
 .wash-bubbles button:nth-child(4n + 2) { width: clamp(28px, 40%, 42px); animation-delay: .24s; }
 .train-wet, .wash-sponge { display: none; }
 .wash-mode .train-wet {
   position: absolute;
-  inset: 33% 15% auto 26%;
+  inset: 38% 17% 28% 25%;
   display: block;
   opacity: 0;
-  text-align: center;
-  font-size: 1.1rem;
+  pointer-events: none;
   transition: opacity .8s ease;
 }
-.train-wet::before, .train-wet::after { position: absolute; content: "💧"; }
-.train-wet::before { top: 80%; left: 0; }
-.train-wet::after { top: 130%; right: 0; }
-.wash-mode .train-button img { transition: filter .8s ease; }
+.train-wet span {
+  position: absolute;
+  top: 10%;
+  width: 11px;
+  aspect-ratio: 1;
+  border: 1px solid #e6fdff;
+  border-radius: 60% 60% 60% 12%;
+  background: radial-gradient(circle at 65% 30%, #e5faff 5%, #64c9e9 42%, #159bd0 90%);
+  transform: rotate(135deg);
+}
+.train-wet span:nth-child(1) { left: 10%; }
+.train-wet span:nth-child(2) { top: 0; left: 45%; }
+.train-wet span:nth-child(3) { left: 83%; }
+.wash-mode .train-button .train-still { transition: filter .8s ease; }
 .wash-mode.wash-wet .train-wet { opacity: 1; transition: none; }
-.wash-mode.wash-wet .train-button img {
+.wash-wet .train-wet span { animation: rinse-drop .85s ease-in both; }
+.wash-wet .train-wet span:nth-child(2) { animation-delay: .15s; }
+.wash-wet .train-wet span:nth-child(3) { animation-delay: .29s; }
+.wash-mode.wash-wet .train-button .train-still {
   filter: brightness(.84) saturate(1.2) drop-shadow(0 4px 2px rgba(46, 91, 114, .18));
   transition: none;
 }
@@ -487,11 +541,14 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
 }
 .wash-mode.wash-clean .train-button::after {
   position: absolute;
-  top: -8%;
-  right: 2%;
+  top: 9%;
+  right: 8%;
+  width: 22px;
+  aspect-ratio: 1;
   pointer-events: none;
-  content: "✨";
-  font-size: 2rem;
+  content: "";
+  background: #fff3a1;
+  clip-path: polygon(50% 0, 64% 35%, 100% 50%, 64% 65%, 50% 100%, 36% 65%, 0 50%, 36% 35%);
   animation: wash-shine .9s ease-out both;
 }
 @keyframes wash-bubbles {
@@ -503,6 +560,12 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   0% { transform: scale(.4) rotate(-20deg); opacity: 0; }
   35% { transform: scale(1.2) rotate(12deg); opacity: 1; }
   100% { transform: scale(.8) rotate(35deg); opacity: 0; }
+}
+@keyframes rinse-drop {
+  from { transform: translateY(-11px) rotate(135deg) scale(.56); opacity: 0; }
+  25% { opacity: 1; }
+  80% { opacity: .9; }
+  to { transform: translateY(36px) rotate(135deg) scale(.64); opacity: 0; }
 }
 
 .game-controls { text-align: center; }
@@ -737,6 +800,17 @@ footer span { padding: 0 4px; }
 .installed .mode-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 0; }
 .installed .mode-card { min-height: 122px; padding: 8px; }
 
+@media (orientation: landscape) and (max-height: 440px), (orientation: portrait) and (max-width: 440px) {
+  .installed .home-screen { row-gap: 8px; }
+  .installed .welcome-copy h1 { font-size: 1.85rem; }
+  .installed .intro { margin-top: 4px; }
+  .installed .mode-card { min-height: 112px; gap: 3px; padding: 6px; border-radius: 18px; }
+  .installed .mode-art { font-size: 1.8rem; }
+  .installed .mode-art img { height: 38px; }
+  .installed .mode-name { font-size: 1rem; }
+  .installed .album-button { margin-top: 0; }
+}
+
 .installed .game-screen {
   gap: 6px;
   grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
@@ -744,7 +818,7 @@ footer span { padding: 0 4px; }
 .installed .game-heading { margin: 0; }
 .installed .back-button { flex-basis: 52px; width: 52px; height: 52px; }
 .installed .scene { height: auto; min-height: 0; }
-.installed .station { bottom: 76px; }
+.installed .station { bottom: 76px; height: min(121px, calc(100% - 104px)); }
 .installed .game-controls {
   display: flex;
   flex-direction: row;
@@ -774,32 +848,31 @@ footer span { padding: 0 4px; }
 .installed .wash-bubbles button { width: clamp(38px, 42%, 52px); }
 .installed .wash-bubbles button:nth-child(3n + 1) { width: clamp(42px, 48%, 58px); }
 .installed .wash-bubbles button:nth-child(4n + 2) { width: clamp(44px, 52%, 62px); }
+.wash-bubbles button:disabled {
+  position: relative;
+  pointer-events: none;
+  animation: bubble-pop .26s ease-out both;
+}
+@keyframes bubble-pop {
+  from { transform: scale(1); opacity: .9; visibility: visible; }
+  30% { background: transparent; opacity: .85; }
+  to { transform: scale(1.48); opacity: 0; visibility: hidden; }
+}
 .installed .postcard { min-height: 88px; }
 .installed .jigsaw-selection label { min-height: 52px; }
-.animal-picker .piece-button { font-size: 1.65rem; }
 .game-controls button:disabled { opacity: .48; cursor: default; }
-.scene.whistling .train-button::after {
-  position: absolute;
-  top: 2px;
-  left: 45%;
-  pointer-events: none;
-  content: "🎵";
-  animation: whistle-note .65s ease-out both;
-}
-
-@keyframes whistle-note {
-  to { transform: translateY(-32px); opacity: 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .train-button .train-motion,
+  .train-steam,
+  .whistle-steam { display: none; }
+  .train-button .train-still { display: block; }
+  .wash-bubbles button { opacity: .9; }
+  .wash-bubbles button:disabled { visibility: hidden; animation: none; }
   .wash-bubbles button,
   .welcome-train-button.animating .welcome-train,
-  .train-button.rolling img { animation: none; }
-  .wash-bubbles button { opacity: .9; }
-  .welcome-train-button.animating::after,
-  .scene.whistling .train-button::after,
-  .wash-mode.wash-clean .train-button::after,
-  .train-button.rolling::before { content: none; }
+  .scene.greeting .station-animal,
+  .wash-wet .train-wet span,
+  .wash-mode.wash-clean .train-button::after { animation: none; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
@@ -865,6 +938,7 @@ footer span { padding: 0 4px; }
 .jigsaw-counts label { min-height: 36px; }
 .jigsaw-selection-actions { align-items: end; }
 .jigsaw-selection-actions > button { min-width: 95px; }
+#jigsaw-selection-status { margin: 0; }
 
 .jigsaw-play {
   display: grid;
@@ -900,7 +974,7 @@ footer span { padding: 0 4px; }
 }
 #jigsaw-reference { opacity: .45; pointer-events: none; }
 .jigsaw-guided #jigsaw-reference { opacity: .65; }
-#jigsaw-reference.finished { opacity: 1; border-radius: inherit; }
+#jigsaw-reference.finished { opacity: 1; border-radius: inherit; animation: puzzle-reveal .38s ease-out; }
 .jigsaw-grid, .jigsaw-tray {
   display: grid;
   grid-template: repeat(var(--jigsaw-rows), minmax(0, 1fr)) / repeat(var(--jigsaw-columns), minmax(0, 1fr));
@@ -917,6 +991,13 @@ footer span { padding: 0 4px; }
   width: calc(150% / var(--jigsaw-columns));
   height: calc(150% / var(--jigsaw-rows));
   transform: translate(-50%, -50%);
+}
+#jigsaw-placed img { animation: puzzle-piece-settle .2s ease-out; }
+@keyframes puzzle-piece-settle {
+  from { transform: translate(-50%, -50%) scale(1.05); opacity: .66; }
+}
+@keyframes puzzle-reveal {
+  from { opacity: .75; }
 }
 #jigsaw-ghost { z-index: 3; filter: drop-shadow(0 2px 3px #28415c88); }
 .jigsaw-tray { background: #c5dfe9; }
@@ -964,5 +1045,5 @@ footer span { padding: 0 4px; }
 }
 .postcard:nth-child(3n + 2) { background: #d9f3ff; box-shadow: 0 4px 0 #a6cedf; }
 .postcard:nth-child(3n) { background: #d9f4da; box-shadow: 0 4px 0 #aad3ae; }
-.postcard span { font-size: 1.8rem; }
+.postcard .animal-portrait { width: 54px; height: 54px; }
 .album-greeting { margin: 12px 4px 0; }

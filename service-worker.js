@@ -1,24 +1,29 @@
 const CACHE_PREFIX = 'boobaba-';
 const VERSION = new URL(self.location.href).searchParams.get('v') || 'unversioned';
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
+const ANIMALS = ['bear', 'rabbit', 'fox', 'panda', 'frog', 'cat'];
 const SHELL = [
   './',
   './index.html',
-  './styles.css?v=1.2.21',
-  './app.js?v=1.2.21',
-  './album.js?v=1.2.21',
-  './track.js?v=1.2.21',
-  './sound.js?v=1.2.21',
-  './jigsaw.js?v=1.2.21',
-  './jigsaw-view.js?v=1.2.21',
-  './jigsaw-art.js?v=1.2.21',
+  './styles.css?v=1.2.23',
+  './app.js?v=1.2.23',
+  './album.js?v=1.2.23',
+  './track.js?v=1.2.23',
+  './sound.js?v=1.2.23',
+  './jigsaw.js?v=1.2.23',
+  './jigsaw-view.js?v=1.2.23',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
   './icon-180.png',
-  './train-transparent.png',
-  ...['train', 'whistle', 'tap', 'arrival', 'bear', 'rabbit', 'fox', 'panda', 'frog', 'cat']
+  `./train-transparent.png?v=${VERSION}`,
+  `./art/train/body.webp?v=${VERSION}`,
+  `./art/train/wheel.webp?v=${VERSION}`,
+  ...ANIMALS.map(animal => `./art/animals/${animal}.webp?v=${VERSION}`),
+  ...['steam', 'passenger', 'freight']
+    .map(scene => `./art/jigsaws/${scene}.webp?v=${VERSION}`),
+  ...['train', 'whistle', 'tap', 'arrival', ...ANIMALS]
     .map(clip => `./audio/${clip}.mp3?v=${VERSION}`),
 ];
 
