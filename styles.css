@@ -47,6 +47,7 @@ button:focus-visible, a:focus-visible { outline: 4px solid #e99745; outline-offs
   flex-direction: column;
 }
 
+.orientation-prompt { display: none; }
 :root:not(.installed) .installed-only { display: none; }
 .installed .install-guide { display: none; }
 .install-guide {
@@ -227,7 +228,10 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   background: linear-gradient(180deg, #a5e5ff 0%, #d5f4ff 70%, #b8ecc4 70%);
   isolation: isolate;
 }
-.sun { position: absolute; top: 18px; right: 22px; font-size: 2.5rem; }
+.sun { position: absolute; z-index: 1; top: 18px; right: 22px; width: 58px; height: 58px; }
+.sun-rays path { fill: none; stroke: #e7ae3e; stroke-width: 5; stroke-linecap: round; }
+.sun-core { fill: #ffd35a; stroke: #e7ae3e; stroke-width: 3; }
+.sun-shine { fill: none; stroke: #fff3bf; stroke-width: 4; stroke-linecap: round; }
 .scene-cloud { position: absolute; opacity: .8; font-size: 2rem; }
 .scene-cloud-one { top: 23px; left: 20px; }
 .scene-cloud-two { top: 76px; left: 41%; font-size: 1.5rem; }
@@ -356,7 +360,8 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   from { transform: translate(-50%, 0) scale(.45); opacity: .9; }
   to { transform: translate(calc(var(--steam-drift, -28px) - 50%), -32px) scale(1.35); opacity: 0; }
 }
-.flowers { position: absolute; right: 0; bottom: 8px; left: 0; overflow: hidden; color: #539c68; text-align: center; white-space: nowrap; font-size: 1.3rem; }
+.grass-art { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; width: 100%; height: 64px; pointer-events: none; }
+.grass-blades { fill: #55a96b; opacity: .9; }
 .scene.wash-mode {
   background: linear-gradient(180deg, #c7f0ff 0 62%, #9ed5e4 62% 66%, #a8e7ba 66%);
 }
@@ -377,7 +382,7 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
 .wash-mode .scene-cloud,
 .wash-mode .station,
 .wash-mode .track,
-.wash-mode .flowers { display: none; }
+.wash-mode .grass-art { display: none; }
 .wash-mode .train-button {
   width: 145px;
   pointer-events: none;
@@ -614,7 +619,9 @@ footer span { padding: 0 4px; }
   .welcome-art { background: linear-gradient(180deg, #213a60 0%, #385573 76%, #2e594b 76%); }
   .welcome-art::after { background: #25483e; }
   .scene { background: linear-gradient(180deg, #233f62 0%, #415d78 70%, #315447 70%); }
-  .flowers { color: #a0d3a7; }
+  .grass-blades { fill: #9dc99a; }
+  .sun-rays path, .sun-core { stroke: #f0bf5b; }
+  .sun-core { fill: #f5ca6d; }
 }
 
 @media (max-height: 650px) and (min-width: 600px) {
@@ -656,7 +663,7 @@ footer span { padding: 0 4px; }
 }
 
 @media (orientation: portrait) {
-  .installed body {
+  .installed:not(.native-app) body {
     left: 100vw;
     width: 100vh;
     width: 100dvh;
@@ -665,6 +672,35 @@ footer span { padding: 0 4px; }
       max(8px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-top));
     transform: rotate(90deg);
     transform-origin: top left;
+  }
+
+  .installed.native-app .app { display: none; }
+  .installed.native-app .orientation-prompt {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    background: linear-gradient(180deg, #dff4ff 0%, #fbfdff 85%);
+    text-align: center;
+  }
+  .installed.native-app .orientation-prompt img {
+    width: clamp(8rem, 24vw, 12rem);
+    height: auto;
+    filter: drop-shadow(0 6px 5px rgba(46, 117, 129, .18));
+  }
+  .installed.native-app .orientation-prompt p {
+    max-width: 22ch;
+    margin: 0;
+    color: #2b6687;
+    font-size: clamp(1.5rem, 5vw, 2rem);
+    font-weight: 900;
+    letter-spacing: -.035em;
   }
 }
 
@@ -679,8 +715,8 @@ footer span { padding: 0 4px; }
   transform: scale(var(--app-scale, 1));
 }
 .installed main { min-height: 0; padding: 6px 0; }
-.installed .topbar { flex: 0 0 44px; }
-.installed .sound-toggle { width: 44px; height: 44px; }
+.installed .topbar { flex: 0 0 52px; }
+.installed .sound-toggle { width: 52px; height: 52px; }
 .installed footer { min-height: 20px; padding-top: 4px; }
 
 .installed .home-screen,
@@ -698,15 +734,15 @@ footer span { padding: 0 4px; }
 }
 .installed .welcome-art { grid-row: span 3; height: auto; }
 .installed .welcome-copy { padding: 0; }
-.installed .mode-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 0; }
-.installed .mode-card { min-height: 110px; padding: 8px; }
+.installed .mode-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 0; }
+.installed .mode-card { min-height: 122px; padding: 8px; }
 
 .installed .game-screen {
   gap: 6px;
   grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
 }
 .installed .game-heading { margin: 0; }
-.installed .back-button { flex-basis: 44px; width: 44px; height: 44px; }
+.installed .back-button { flex-basis: 52px; width: 52px; height: 52px; }
 .installed .scene { height: auto; min-height: 0; }
 .installed .station { bottom: 76px; }
 .installed .game-controls {
@@ -715,14 +751,14 @@ footer span { padding: 0 4px; }
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   padding: 0 4px;
 }
 .installed .game-message { flex: 1 1 130px; min-width: 100px; min-height: 0; margin: 0; }
 .installed .big-button,
 .installed .small-play-button {
   min-width: 0;
-  min-height: 44px;
+  min-height: 56px;
   margin: 0;
   padding: 4px 10px;
 }
@@ -731,10 +767,15 @@ footer span { padding: 0 4px; }
 .installed #go-controls .animal-picker { flex: 1 1 180px; }
 .installed #wash-controls .game-message { flex: 0 1 145px; }
 .installed #wash-controls .wash-picker { flex: 1 1 240px; }
-.installed .animal-picker { display: flex; justify-content: center; gap: 6px; margin: 0; }
-.installed .piece-button { min-width: 0; min-height: 54px; flex: 1; padding: 4px; }
-.installed .wash-tool { min-height: 58px; padding: 4px 1px; border-radius: 13px; font-size: .6rem; }
-.installed .wash-tool span:first-child { font-size: 1.5rem; }
+.installed .animal-picker { display: flex; justify-content: center; gap: 8px; margin: 0; }
+.installed .piece-button { min-width: 0; min-height: 64px; flex: 1; padding: 4px; }
+.installed .wash-tool { min-height: 66px; padding: 6px 2px; border-radius: 13px; font-size: .68rem; }
+.installed .wash-tool span:first-child { font-size: 1.65rem; }
+.installed .wash-bubbles button { width: clamp(38px, 42%, 52px); }
+.installed .wash-bubbles button:nth-child(3n + 1) { width: clamp(42px, 48%, 58px); }
+.installed .wash-bubbles button:nth-child(4n + 2) { width: clamp(44px, 52%, 62px); }
+.installed .postcard { min-height: 88px; }
+.installed .jigsaw-selection label { min-height: 52px; }
 .animal-picker .piece-button { font-size: 1.65rem; }
 .game-controls button:disabled { opacity: .48; cursor: default; }
 .scene.whistling .train-button::after {
