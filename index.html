@@ -25,6 +25,10 @@
   </script>
 </head>
 <body>
+  <div class="orientation-prompt" role="status">
+    <img src="./train-transparent.png" alt="" aria-hidden="true">
+    <p>Turn your device sideways to play.</p>
+  </div>
   <div class="app">
     <header class="topbar">
       <a class="brand" href="./" aria-label="Boo-baba! home">
@@ -100,7 +104,13 @@
         </div>
 
         <div class="scene" id="scene">
-          <div class="sun" aria-hidden="true">☀️</div>
+          <svg class="sun" viewBox="0 0 80 80" aria-hidden="true">
+            <g class="sun-rays">
+              <path d="M40 5v9M40 66v9M5 40h9M66 40h9M15 15l7 7M58 58l7 7M65 15l-7 7M22 58l-7 7"/>
+            </g>
+            <circle class="sun-core" cx="40" cy="40" r="20"/>
+            <path class="sun-shine" d="M29 35c4-8 13-11 21-7"/>
+          </svg>
           <div class="scene-cloud scene-cloud-one" aria-hidden="true">☁️</div>
           <div class="scene-cloud scene-cloud-two" aria-hidden="true">☁️</div>
           <div class="station" id="station" aria-live="polite">
@@ -117,7 +127,20 @@
             <span class="train-wet" aria-hidden="true">💧</span>
             <span class="wash-sponge" aria-hidden="true"></span>
           </button>
-          <div class="flowers" aria-hidden="true">🌼　🌷　🌼　🌱　🌷　🌼</div>
+          <svg class="grass-art" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
+            <g class="grass-blades">
+              <path d="M24 100C17 85 15 70 18 55C29 72 33 87 32 100ZM33 100C31 81 39 68 51 60C46 78 41 92 37 100ZM38 100C46 86 49 76 47 65C57 82 55 93 50 100Z"/>
+              <path d="M145 100C137 84 137 69 142 54C151 72 154 87 153 100ZM153 100C153 81 161 68 173 59C169 78 164 92 159 100ZM160 100C168 86 171 76 169 65C178 81 177 93 171 100Z"/>
+              <path d="M278 100C271 84 270 69 275 54C284 72 288 87 286 100ZM286 100C286 81 294 68 306 59C302 78 297 92 292 100ZM293 100C301 86 304 76 302 65C311 81 310 93 304 100Z"/>
+              <path d="M408 100C400 85 400 70 405 55C414 72 417 87 416 100ZM416 100C416 81 424 68 436 60C432 78 427 92 422 100ZM423 100C431 86 434 76 432 65C441 82 440 93 434 100Z"/>
+              <path d="M543 100C536 84 535 69 540 54C549 72 552 87 551 100ZM551 100C551 81 559 68 571 59C567 78 562 92 557 100ZM558 100C566 86 569 76 567 65C576 81 575 93 569 100Z"/>
+              <path d="M674 100C666 85 666 70 671 55C680 72 683 87 682 100ZM682 100C682 81 690 68 702 60C698 78 693 92 688 100ZM689 100C697 86 700 76 698 65C707 82 706 93 700 100Z"/>
+              <path d="M806 100C799 84 798 69 803 54C812 72 815 87 814 100ZM814 100C814 81 822 68 834 59C830 78 825 92 820 100ZM821 100C829 86 832 76 830 65C839 81 838 93 832 100Z"/>
+              <path d="M940 100C932 85 932 70 937 55C946 72 949 87 948 100ZM948 100C948 81 956 68 968 60C964 78 959 92 954 100ZM955 100C963 86 966 76 964 65C973 82 972 93 966 100Z"/>
+              <path d="M1072 100C1065 84 1064 69 1069 54C1078 72 1081 87 1080 100ZM1080 100C1080 81 1088 68 1100 59C1096 78 1091 92 1086 100ZM1087 100C1095 86 1098 76 1096 65C1105 81 1104 93 1098 100Z"/>
+              <path d="M1171 100C1164 85 1164 70 1169 55C1177 72 1180 87 1179 100ZM1179 100C1179 82 1186 69 1197 61C1193 78 1188 92 1185 100Z"/>
+            </g>
+          </svg>
           <div class="wash-bubbles" id="wash-bubbles" role="group" aria-label="Bubbles to pop"></div>
         </div>
 

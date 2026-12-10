@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
-const [html, app, worker, styles, manifestText, packageText, sound] = await Promise.all([
+const [html, app, worker, styles, manifestText, packageText, sound, nativeWebView, nativeHTML, nativeStyles, nativeApp] = await Promise.all([
   read('index.html'),
   read('app.js'),
   read('service-worker.js'),
@@ -13,6 +13,10 @@ const [html, app, worker, styles, manifestText, packageText, sound] = await Prom
   read('manifest.webmanifest'),
   read('package.json'),
   read('sound.js'),
+  read('ios/BooBaba/WebGameView.swift'),
+  read('ios/BooBaba/WebApp/index.html'),
+  read('ios/BooBaba/WebApp/styles.css'),
+  read('ios/BooBaba/WebApp/app.js'),
 ]);
 const manifest = JSON.parse(manifestText);
 const packageInfo = JSON.parse(packageText);
@@ -171,4 +175,35 @@ test('PWA name and install icons reference the new branded assets', async () => 
     assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [size, size]);
   }
+});
+
+test("native scheme responses allow the installed app's JavaScript modules to load", () => {
+  assert.match(nativeWebView, /HTTPURLResponse\([\s\S]*?"Access-Control-Allow-Origin": "\*"/);
+});
+
+test('native app guides portrait users to rotate instead of rotating the game sideways', () => {
+  assert.match(nativeWebView, /classList\.add\('installed', 'native-app'\)/);
+  assert.ok(html.includes('class="orientation-prompt"'));
+  assert.match(styles, /\.installed:not\(\.native-app\) body/);
+  assert.match(styles, /\.installed\.native-app \.orientation-prompt/);
+});
+
+test('native bundle uses the same page and styles as the web app', () => {
+  assert.equal(nativeHTML, html);
+  assert.equal(nativeStyles, styles);
+  assert.equal(nativeApp, app);
+});
+
+test('game scenery uses vector artwork for its sun and grass', () => {
+  assert.match(html, /<svg class="sun" viewBox=/);
+  assert.match(html, /<svg class="grass-art" viewBox=/);
+  assert.doesNotMatch(html, /<div class="sun"/);
+  assert.doesNotMatch(html, /class="flowers"/);
+  assert.doesNotMatch(html, /☀️|🌼|🌷|🌱/);
+});
+
+test('animal houses arrive sooner without waiting on the far edge of the scene', () => {
+  assert.match(app, /const minHouseGap = 2000;/);
+  assert.match(app, /const maxHouseGap = 4000;/);
+  assert.match(app, /stationDistance = worldDistance \+ width \* 0\.4 \+ randomBetween\(minHouseGap, maxHouseGap\) \* goSpeed\(\);/);
 });
