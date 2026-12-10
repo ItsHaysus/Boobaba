@@ -8,7 +8,15 @@ Boo-baba! is a small, installable train-play PWA for ages 3 and up. All three ga
 
 The optional **Animal album** keeps postcards from animal matches, completed washes, and completed jigsaws. Tap an earned postcard to hear the animal say hello again. Postcards are saved only on this device in local storage.
 
-Tap the train on the startup screen to hear its whistle. During play, the train chugs while it moves, the whistle blows at random intervals, and each animal has its own spoken greeting. The greetings were generated locally with [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) using a different cartoon voice description for each animal. The app bundles the finished audio for offline playback. Use the speaker button to mute or unmute. The game stops audio when minimized or interrupted, then resumes when you return. The app does not collect or transmit personal data.
+Tap the train on the startup screen to hear its whistle. During play, the train chugs while it moves, the whistle blows at random intervals, and each animal has its own spoken greeting. Use the speaker button to mute or unmute. The game stops audio when minimized or interrupted, then resumes when you return. The app does not collect or transmit personal data.
+
+## Art and audio
+
+The locomotive, six animal portraits, and three jigsaw scenes were generated locally in ComfyUI with Z-Image Turbo using art direction developed with Qwen3 14B in Ollama. The locomotive uses an alpha PNG for the ride and wash games, and the portraits and puzzle scenes use WebP. Puzzle pieces, thumbnails, and the picture guide all use the same artwork.
+
+The six animal greetings were rendered locally with [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) and checked against the in-game text with Whisper. The train loop, whistle, tap, and arrival chime are synthesized effects. All ten clips are bundled as MP3s for offline playback.
+
+The moving locomotive uses separate cut-paper body and wheel layers. The coupling rod follows the wheels, and the short and long steam puffs follow the whistle. Match, wash, and jigsaw actions have brief visual feedback. The game uses still artwork and static cues when the device requests reduced motion.
 
 The app is designed for iPhone SE (3rd generation), iPhone 15 and newer, and iPad.
 
@@ -32,7 +40,7 @@ Service workers require HTTPS or localhost. On iPhone or iPad, open the hosted s
 
 After the first successful online load, the service worker caches the app shell for offline use. It checks for updates on launch and when the app returns to the foreground. An update activates immediately, removes the previous Boo-baba! app cache, and reloads the page; the PWA does not need to be reinstalled. The small version watermark in the footer confirms which release is running. The hosting site must publish the new files for an update to become available.
 
-The app version is `1.2.21`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. The app requests playback audio-session mode where supported, which can let audio play while the device's silent switch is on; device or browser policies may still override this. When publishing a change, increment the version in `package.json` and the `pwa-version` meta tag in `index.html`. Update the `?v=` values in `index.html`, all local module imports, and the service-worker app shell. Add new modules and any assets needed offline to the service-worker shell, then run `npm test` to verify their cache entries and release versions.
+The app version is `1.2.23`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. The app requests playback audio-session mode where supported, which can let audio play while the device's silent switch is on; device or browser policies may still override this. When publishing a change, increment the version in `package.json` and the `pwa-version` meta tag in `index.html`. Update the `?v=` values in `index.html`, all local module imports, and the service-worker app shell. Add new modules and any assets needed offline to the service-worker shell, then run `npm test` to verify their cache entries and release versions.
 
 The versioned service-worker URL and asset URLs help avoid stale files in browser and hosting caches. Keep the package, page, and worker versions in sync.
 
@@ -46,7 +54,7 @@ To enable it, open the repository's **Settings → Pages** and select **GitHub A
 
 The `ios/BooBaba.xcodeproj` project packages the game files in the app bundle and presents them in a native `WKWebView`, so the games and audio work offline. To build an installable IPA, open the project in Xcode, select your Apple Developer team under **Signing & Capabilities**, choose a real iPhone or iPad (or **Any iOS Device**), then use **Product → Archive** and distribute the archive as an App Store Connect or development build. An Apple signing identity and provisioning profile are required to install or distribute the IPA.
 
-The `ios/BooBaba/WebApp` folder is the app's bundled copy of the web game. When updating the game, copy the updated page, styles, JavaScript modules, train image, and audio clips into that folder as well.
+The `ios/BooBaba/WebApp` folder is the app's bundled copy of the web game. Copy updated pages, styles, JavaScript modules, the train image, and the `art/` and `audio/` assets into that folder. The native install icon lives in `ios/BooBaba/Assets.xcassets/AppIcon.appiconset`.
 
 ## License
 

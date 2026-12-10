@@ -1,7 +1,22 @@
-import { animals, createAlbum } from './album.js?v=1.2.21';
-import { createJigsaw } from './jigsaw-view.js?v=1.2.21';
-import { createSound } from './sound.js?v=1.2.21';
-import { drawInfiniteTrack } from './track.js?v=1.2.21';
+import { animals, createAlbum } from './album.js?v=1.2.23';
+import { createJigsaw } from './jigsaw-view.js?v=1.2.23';
+import { createSound } from './sound.js?v=1.2.23';
+import { drawInfiniteTrack } from './track.js?v=1.2.23';
+
+const assetVersion = new URL(import.meta.url).search;
+
+function animalPortrait(name) {
+  return `./art/animals/${name.toLowerCase()}.webp${assetVersion}`;
+}
+
+function createAnimalPortrait(name) {
+  const portrait = document.createElement('img');
+  portrait.src = animalPortrait(name);
+  portrait.alt = '';
+  portrait.draggable = false;
+  portrait.className = 'animal-portrait';
+  return portrait;
+}
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
@@ -16,6 +31,7 @@ import { drawInfiniteTrack } from './track.js?v=1.2.21';
   }).observe(document.body);
 
   const homeScreen = document.querySelector('#home-screen');
+  const welcomeTrain = document.querySelector('#welcome-train');
   const albumScreen = document.querySelector('#album-screen');
   const albumButton = document.querySelector('#album-button');
   const albumBack = document.querySelector('#album-back');
@@ -132,7 +148,7 @@ import { drawInfiniteTrack } from './track.js?v=1.2.21';
     const stopX = width * 0.22 + stationStopOffset;
     stationDistance = worldDistance + width * 0.4 + randomBetween(minHouseGap, maxHouseGap) * goSpeed();
     stationFriend = animals[Math.floor(Math.random() * animals.length)];
-    stationAnimal.textContent = stationFriend.icon;
+    stationAnimal.src = animalPortrait(stationFriend.name);
     stationSign.textContent = 'HELLO!';
     stationGreeting.hidden = true;
     positionStation();
@@ -205,6 +221,7 @@ import { drawInfiniteTrack } from './track.js?v=1.2.21';
   function setActivity(nextActivity) {
     activity = nextActivity;
     train.classList.toggle('rolling', activity === 'ride');
+    scene.classList.toggle('greeting', activity === 'greeting');
     const canStop = activity === 'ride';
     train.setAttribute('aria-label', mode === 'wash' ? 'Train being washed' : canStop ? 'Stop the train' : 'Train waiting for Go');
     train.disabled = mode === 'wash' || !canStop;
@@ -220,6 +237,7 @@ import { drawInfiniteTrack } from './track.js?v=1.2.21';
 
   function resumeGame() {
     if (!appFocused || document.hidden) return;
+    scene.classList.remove('motion-paused');
     scheduleWhistle();
     if (activity !== 'ride' && activity !== 'greeting') return;
     if (rideFrame === undefined) {
@@ -230,6 +248,7 @@ import { drawInfiniteTrack } from './track.js?v=1.2.21';
   }
 
   function pauseGame() {
+    scene.classList.add('motion-paused');
     window.cancelAnimationFrame(rideFrame);
     rideFrame = undefined;
     cancelWhistleTimer();
@@ -275,8 +294,8 @@ import { drawInfiniteTrack } from './track.js?v=1.2.21';
     stationSign.textContent = stationFriend.name.toUpperCase();
     gameMessage.textContent = 'Find the matching animal!';
     animalButtons.forEach((button, index) => {
-      const { name, icon } = choices[index];
-      button.textContent = icon;
+      const { name } = choices[index];
+      button.replaceChildren(createAnimalPortrait(name));
       button.setAttribute('aria-label', name);
       button.value = name;
     });
@@ -323,6 +342,7 @@ import { drawInfiniteTrack } from './track.js?v=1.2.21';
 
   function openMode(selectedMode) {
     mode = selectedMode;
+    resetWelcomeAnimation();
     homeScreen.hidden = true;
     if (mode === 'jigsaw') {
       gameScreen.hidden = true;
@@ -349,7 +369,7 @@ import { drawInfiniteTrack } from './track.js?v=1.2.21';
     stationStopOffset = 0;
     removeDepartingHouse();
     stationFriend = animals[0];
-    stationAnimal.textContent = stationFriend.icon;
+    stationAnimal.src = animalPortrait(stationFriend.name);
     stationSign.textContent = 'HELLO!';
     stationGreeting.hidden = true;
     station.style.removeProperty('left');
@@ -449,21 +469,24 @@ import { drawInfiniteTrack } from './track.js?v=1.2.21';
     if (soundsOn) audio.play(washSteps === washStepLimit ? 'arrival' : 'tap', 'feedback');
   }
 
+  function resetWelcomeAnimation() {
+    cancelAnimationFrame(welcomeAnimationFrame);
+    welcomeTrain.classList.remove('animating');
+  }
+
   document.querySelectorAll('[data-mode]').forEach(button => {
     button.addEventListener('click', () => openMode(button.dataset.mode));
   });
   albumButton.addEventListener('click', () => {
     audio.stopAll();
+    resetWelcomeAnimation();
     const earned = album.postcards();
     postcards.replaceChildren(...earned.map(animal => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'postcard';
       button.setAttribute('aria-label', `Hear ${animal.name}'s greeting`);
-      const icon = document.createElement('span');
-      icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = animal.icon;
-      button.append(icon, animal.name);
+      button.append(createAnimalPortrait(animal.name), animal.name);
       button.addEventListener('click', () => {
         albumGreeting.textContent = animal.greeting;
         if (soundsOn) audio.play(animal.name.toLowerCase(), 'voice');
@@ -482,10 +505,8 @@ import { drawInfiniteTrack } from './track.js?v=1.2.21';
     homeScreen.hidden = false;
     albumButton.focus();
   });
-  const welcomeTrain = document.querySelector('#welcome-train');
   welcomeTrain.addEventListener('click', () => {
-    cancelAnimationFrame(welcomeAnimationFrame);
-    welcomeTrain.classList.remove('animating');
+    resetWelcomeAnimation();
     welcomeAnimationFrame = requestAnimationFrame(() => welcomeTrain.classList.add('animating'));
     if (soundsOn) audio.play('whistle', 'whistle');
   });

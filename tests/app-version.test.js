@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { animals } from '../album.js';
+import { sceneNames } from '../jigsaw.js';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
@@ -26,6 +28,13 @@ const version = packageInfo.version;
 const base = new URL('/', origin);
 const versionQuery = `?v=${version}`;
 const workerUrl = new URL(`service-worker.js${versionQuery}`, base);
+const artPaths = [
+  'train-transparent.png',
+  'art/train/body.webp',
+  'art/train/wheel.webp',
+  ...animals.map(animal => `art/animals/${animal.name.toLowerCase()}.webp`),
+  ...Object.keys(sceneNames).map(scene => `art/jigsaws/${scene}.webp`),
+];
 
 async function installedShell() {
   const listeners = new Map();
@@ -87,6 +96,7 @@ test('release version and installed shell cover local assets and transitive modu
     [base, './index.html'],
     [base, manifest.start_url],
     ...manifest.icons.map(icon => [base, icon.src]),
+    ...artPaths.map(path => [base, `./${path}${versionQuery}`]),
     ...Array.from(html.matchAll(/\b(?:src|href)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/g),
       ([, doubleQuoted, singleQuoted, unquoted]) => [base, doubleQuoted ?? singleQuoted ?? unquoted]),
     ...(await readdir(new URL('audio/', root)))
@@ -102,7 +112,7 @@ test('release version and installed shell cover local assets and transitive modu
     const path = url.pathname.slice(1);
     const isModule = /\.m?js$/.test(path);
     const isStyle = path.endsWith('.css');
-    if (isModule || isStyle || path.endsWith('.mp3')) {
+    if (isModule || isStyle || path.endsWith('.mp3') || artPaths.includes(path)) {
       assert.equal(url.search, versionQuery, `${parent.pathname} references ${reference}`);
     }
     assert.ok(shell.has(url.href), `Missing offline asset ${url.pathname}${url.search}`);
@@ -192,6 +202,18 @@ test('native bundle uses the same page and styles as the web app', () => {
   assert.equal(nativeHTML, html);
   assert.equal(nativeStyles, styles);
   assert.equal(nativeApp, app);
+});
+
+test('native bundle includes the same rebuilt game art and audio as the web app', async () => {
+  assert.match(nativeWebView, /case "webp":\s*return \("image\/webp", nil\)/);
+  const audioPaths = (await readdir(new URL('audio/', root))).map(clip => `audio/${clip}`);
+  for (const path of [...artPaths, ...audioPaths, 'album.js', 'jigsaw-view.js', 'sound.js']) {
+    const [web, native] = await Promise.all([
+      readFile(new URL(path, root)),
+      readFile(new URL(`ios/BooBaba/WebApp/${path}`, root)),
+    ]);
+    assert.deepEqual(native, web, path);
+  }
 });
 
 test('game scenery uses vector artwork for its sun and grass', () => {

@@ -246,6 +246,8 @@ private final class GameURLSchemeHandler: NSObject, WKURLSchemeHandler {
             return ("application/json", "utf-8")
         case "png":
             return ("image/png", nil)
+        case "webp":
+            return ("image/webp", nil)
         case "mp3":
             return ("audio/mpeg", nil)
         default:

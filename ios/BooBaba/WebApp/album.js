@@ -1,10 +1,10 @@
 export const animals = [
-  { name: 'Bear', icon: '🐻', greeting: "Hello! I'm Bear." },
-  { name: 'Rabbit', icon: '🐰', greeting: "Hi there! I'm Rabbit." },
-  { name: 'Fox', icon: '🦊', greeting: "Hello, friend! I'm Fox." },
-  { name: 'Panda', icon: '🐼', greeting: "Hi! I'm Panda." },
-  { name: 'Frog', icon: '🐸', greeting: "Hi there! I'm Frog." },
-  { name: 'Cat', icon: '🐱', greeting: "Hello! I'm Cat." },
+  { name: 'Bear', greeting: "Hello! I'm Bear." },
+  { name: 'Rabbit', greeting: "Hi there! I'm Rabbit." },
+  { name: 'Fox', greeting: "Hello, friend! I'm Fox." },
+  { name: 'Panda', greeting: "Hi! I'm Panda." },
+  { name: 'Frog', greeting: "Hi there! I'm Frog." },
+  { name: 'Cat', greeting: "Hello! I'm Cat." },
 ];
 
 const storageKey = 'boobaba-animal-album';
