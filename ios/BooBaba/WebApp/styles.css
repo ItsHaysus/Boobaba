@@ -47,7 +47,6 @@ button:focus-visible, a:focus-visible { outline: 4px solid #e99745; outline-offs
   flex-direction: column;
 }
 
-.orientation-prompt { display: none; }
 :root:not(.installed) .installed-only { display: none; }
 .installed .install-guide { display: none; }
 .install-guide {
@@ -726,7 +725,7 @@ footer span { padding: 0 4px; }
 }
 
 @media (orientation: portrait) {
-  .installed:not(.native-app) body {
+  .installed body {
     left: 100vw;
     width: 100vh;
     width: 100dvh;
@@ -735,35 +734,6 @@ footer span { padding: 0 4px; }
       max(8px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-top));
     transform: rotate(90deg);
     transform-origin: top left;
-  }
-
-  .installed.native-app .app { display: none; }
-  .installed.native-app .orientation-prompt {
-    grid-area: 1 / 1;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
-      max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
-    background: linear-gradient(180deg, #dff4ff 0%, #fbfdff 85%);
-    text-align: center;
-  }
-  .installed.native-app .orientation-prompt img {
-    width: clamp(8rem, 24vw, 12rem);
-    height: auto;
-    filter: drop-shadow(0 6px 5px rgba(46, 117, 129, .18));
-  }
-  .installed.native-app .orientation-prompt p {
-    max-width: 22ch;
-    margin: 0;
-    color: #2b6687;
-    font-size: clamp(1.5rem, 5vw, 2rem);
-    font-weight: 900;
-    letter-spacing: -.035em;
   }
 }
 

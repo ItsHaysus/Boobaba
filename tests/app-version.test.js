@@ -7,7 +7,7 @@ import { sceneNames } from '../jigsaw.js';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
-const [html, app, worker, styles, manifestText, packageText, sound, nativeWebView, nativeHTML, nativeStyles, nativeApp] = await Promise.all([
+const [html, app, worker, styles, manifestText, packageText, sound, nativeWebView, nativeHTML, nativeStyles, nativeApp, nativeProject, nativeLauncher] = await Promise.all([
   read('index.html'),
   read('app.js'),
   read('service-worker.js'),
@@ -19,6 +19,8 @@ const [html, app, worker, styles, manifestText, packageText, sound, nativeWebVie
   read('ios/BooBaba/WebApp/index.html'),
   read('ios/BooBaba/WebApp/styles.css'),
   read('ios/BooBaba/WebApp/app.js'),
+  read('ios/BooBaba.xcodeproj/project.pbxproj'),
+  read('ios/BooBaba/BooBabaApp.swift'),
 ]);
 const manifest = JSON.parse(manifestText);
 const packageInfo = JSON.parse(packageText);
@@ -191,11 +193,15 @@ test("native scheme responses allow the installed app's JavaScript modules to lo
   assert.match(nativeWebView, /HTTPURLResponse\([\s\S]*?"Access-Control-Allow-Origin": "\*"/);
 });
 
-test('native app guides portrait users to rotate instead of rotating the game sideways', () => {
-  assert.match(nativeWebView, /classList\.add\('installed', 'native-app'\)/);
-  assert.ok(html.includes('class="orientation-prompt"'));
-  assert.match(styles, /\.installed:not\(\.native-app\) body/);
-  assert.match(styles, /\.installed\.native-app \.orientation-prompt/);
+test('native app supports only landscape orientations and keeps the game visible in a portrait viewport', () => {
+  const landscape = 'UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight';
+  for (const device of ['iPhone', 'iPad']) {
+    const settings = new RegExp(`INFOPLIST_KEY_UISupportedInterfaceOrientations_${device} = "([^"]+)"`, 'g');
+    assert.deepEqual(Array.from(nativeProject.matchAll(settings), match => match[1]), [landscape, landscape]);
+  }
+  assert.match(nativeWebView, /classList\.add\('installed'\)/);
+  assert.doesNotMatch(nativeHTML, /orientation-prompt/);
+  assert.match(nativeStyles, /@media \(orientation: portrait\)\s*\{\s*\.installed body\s*\{[^}]*transform: rotate\(90deg\)/);
 });
 
 test('native bundle uses the same page and styles as the web app', () => {
@@ -207,6 +213,10 @@ test('native bundle uses the same page and styles as the web app', () => {
 test('native bundle includes the same rebuilt game art and audio as the web app', async () => {
   assert.match(nativeWebView, /case "webp":\s*return \("image\/webp", nil\)/);
   const audioPaths = (await readdir(new URL('audio/', root))).map(clip => `audio/${clip}`);
+  const validationList = nativeLauncher.match(/static let requiredFiles = \[([^\]]+)\]/)[1];
+  const required = new Set(Array.from(validationList.matchAll(/"([^"]+)"/g), match => match[1]));
+  for (const path of [...artPaths, ...audioPaths]) assert.ok(required.has(path), path);
+  await Promise.all(Array.from(required, path => readFile(new URL(`ios/BooBaba/WebApp/${path}`, root))));
   for (const path of [...artPaths, ...audioPaths, 'album.js', 'jigsaw-view.js', 'sound.js']) {
     const [web, native] = await Promise.all([
       readFile(new URL(path, root)),
