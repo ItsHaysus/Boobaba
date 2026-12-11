@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#e9f7ff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131f2e" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A gentle little train game for curious toddlers.">
-  <meta name="pwa-version" content="1.2.23">
+  <meta name="pwa-version" content="1.2.24">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Boo-baba!">
@@ -16,7 +16,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=1.2.23">
+  <link rel="stylesheet" href="./styles.css?v=1.2.24">
   <script>
     const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     if (localPreview || navigator.standalone || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) {
@@ -25,14 +25,10 @@
   </script>
 </head>
 <body>
-  <div class="orientation-prompt" role="status">
-    <img src="./train-transparent.png?v=1.2.23" alt="" aria-hidden="true">
-    <p>Turn your device sideways to play.</p>
-  </div>
   <div class="app">
     <header class="topbar">
       <a class="brand" href="./" aria-label="Boo-baba! home">
-        <img class="brand-train" src="./train-transparent.png?v=1.2.23" alt="">
+        <img class="brand-train" src="./train-transparent.png?v=1.2.24" alt="">
         <span>Boo-baba!</span>
       </a>
       <button class="sound-toggle installed-only" id="sound-toggle" type="button" aria-pressed="true" aria-label="Turn sounds off">
@@ -55,7 +51,7 @@
         <div class="welcome-art">
           <span class="cloud cloud-one" aria-hidden="true">☁️</span><span class="cloud cloud-two" aria-hidden="true">☁️</span>
           <button class="welcome-train-button" id="welcome-train" type="button" aria-label="Play the train whistle">
-            <img class="welcome-train" src="./train-transparent.png?v=1.2.23" alt="" draggable="false">
+            <img class="welcome-train" src="./train-transparent.png?v=1.2.24" alt="" draggable="false">
             <span class="whistle-steam" aria-hidden="true"></span>
           </button>
           <span class="welcome-hill" aria-hidden="true"></span>
@@ -67,7 +63,7 @@
         </div>
         <div class="mode-picker" role="group" aria-label="Choose a train game">
           <button class="mode-card go-card" type="button" data-mode="go">
-            <span class="mode-art" aria-hidden="true"><img src="./train-transparent.png?v=1.2.23" alt=""></span>
+            <span class="mode-art" aria-hidden="true"><img src="./train-transparent.png?v=1.2.24" alt=""></span>
             <span class="mode-name">Tap to go!</span>
             <span class="mode-hint">Meet and match animals</span>
             <span class="mode-arrow" aria-hidden="true">›</span>
@@ -116,16 +112,16 @@
           <div class="scene-cloud scene-cloud-two" aria-hidden="true">☁️</div>
           <div class="station" id="station" aria-live="polite">
             <span class="station-sign" id="station-sign">HELLO!</span>
-            <img class="station-animal animal-portrait" id="station-animal" src="./art/animals/bear.webp?v=1.2.23" alt="" draggable="false">
+            <img class="station-animal animal-portrait" id="station-animal" src="./art/animals/bear.webp?v=1.2.24" alt="" draggable="false">
             <span class="station-greeting" id="station-greeting" hidden></span>
           </div>
           <canvas class="track" id="track" aria-hidden="true"></canvas>
           <button class="train-button" id="train-button" type="button" aria-label="Start the train">
-            <img class="train-still" src="./train-transparent.png?v=1.2.23" alt="" draggable="false">
+            <img class="train-still" src="./train-transparent.png?v=1.2.24" alt="" draggable="false">
             <svg class="train-motion" viewBox="0 0 882 654" aria-hidden="true">
-              <image class="train-wheel" href="./art/train/wheel.webp?v=1.2.23" x="127" y="473" width="172" height="172"/>
-              <image class="train-wheel" href="./art/train/wheel.webp?v=1.2.23" x="345" y="473" width="172" height="172"/>
-              <image class="train-wheel" href="./art/train/wheel.webp?v=1.2.23" x="565" y="473" width="172" height="172"/>
+              <image class="train-wheel" href="./art/train/wheel.webp?v=1.2.24" x="127" y="473" width="172" height="172"/>
+              <image class="train-wheel" href="./art/train/wheel.webp?v=1.2.24" x="345" y="473" width="172" height="172"/>
+              <image class="train-wheel" href="./art/train/wheel.webp?v=1.2.24" x="565" y="473" width="172" height="172"/>
               <g class="train-coupling">
                 <rect x="194" y="544" width="476" height="29" rx="14.5" fill="#f6ebcb" stroke="#c8ae82" stroke-width="3"/>
                 <path d="M213 552h438" stroke="#fff6e2" stroke-width="3" stroke-linecap="round"/>
@@ -133,7 +129,7 @@
                 <circle cx="431" cy="558.5" r="4" fill="#9b8057"/>
                 <circle cx="651" cy="558.5" r="4" fill="#9b8057"/>
               </g>
-              <image class="train-body" href="./art/train/body.webp?v=1.2.23" width="882" height="654"/>
+              <image class="train-body" href="./art/train/body.webp?v=1.2.24" width="882" height="654"/>
             </svg>
             <span class="train-steam" aria-hidden="true"></span>
             <span class="whistle-steam" aria-hidden="true"></span>
@@ -196,9 +192,9 @@
         <form id="jigsaw-selection" class="jigsaw-selection">
           <fieldset class="jigsaw-scenes">
             <legend>Choose a scene</legend>
-            <label><input type="radio" name="scene" value="steam" checked><img crossorigin="anonymous" src="./art/jigsaws/steam.webp?v=1.2.23" alt="">Steam locomotive</label>
-            <label><input type="radio" name="scene" value="passenger"><img crossorigin="anonymous" src="./art/jigsaws/passenger.webp?v=1.2.23" alt="">Passenger train</label>
-            <label><input type="radio" name="scene" value="freight"><img crossorigin="anonymous" src="./art/jigsaws/freight.webp?v=1.2.23" alt="">Freight train</label>
+            <label><input type="radio" name="scene" value="steam" checked><img crossorigin="anonymous" src="./art/jigsaws/steam.webp?v=1.2.24" alt="">Steam locomotive</label>
+            <label><input type="radio" name="scene" value="passenger"><img crossorigin="anonymous" src="./art/jigsaws/passenger.webp?v=1.2.24" alt="">Passenger train</label>
+            <label><input type="radio" name="scene" value="freight"><img crossorigin="anonymous" src="./art/jigsaws/freight.webp?v=1.2.24" alt="">Freight train</label>
           </fieldset>
           <div class="jigsaw-selection-actions">
             <fieldset class="jigsaw-counts">
@@ -240,7 +236,7 @@
       <span id="version-watermark" class="version-watermark" aria-label="App version"></span>
     </footer>
   </div>
-  <script type="module" src="./app.js?v=1.2.23"></script>
+  <script type="module" src="./app.js?v=1.2.24"></script>
   <script>
     (() => {
       const version = document.querySelector('meta[name="pwa-version"]').content;

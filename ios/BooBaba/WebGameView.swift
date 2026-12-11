@@ -87,7 +87,7 @@ private struct GameWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let contentController = WKUserContentController()
         contentController.addUserScript(WKUserScript(
-            source: "window.__BOOBABA_NATIVE__ = true; document.documentElement.classList.add('installed', 'native-app');",
+            source: "window.__BOOBABA_NATIVE__ = true; document.documentElement.classList.add('installed');",
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         ))
