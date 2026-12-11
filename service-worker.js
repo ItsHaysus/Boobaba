@@ -5,13 +5,14 @@ const ANIMALS = ['bear', 'rabbit', 'fox', 'panda', 'frog', 'cat'];
 const SHELL = [
   './',
   './index.html',
-  './styles.css?v=1.2.24',
-  './app.js?v=1.2.24',
-  './album.js?v=1.2.24',
-  './track.js?v=1.2.24',
-  './sound.js?v=1.2.24',
-  './jigsaw.js?v=1.2.24',
-  './jigsaw-view.js?v=1.2.24',
+  './styles.css?v=1.2.25',
+  './app.js?v=1.2.25',
+  './album.js?v=1.2.25',
+  './track.js?v=1.2.25',
+  './sound.js?v=1.2.25',
+  './jigsaw.js?v=1.2.25',
+  './jigsaw-view.js?v=1.2.25',
+  './wash.js?v=1.2.25',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
@@ -20,6 +21,10 @@ const SHELL = [
   `./train-transparent.png?v=${VERSION}`,
   `./art/train/body.webp?v=${VERSION}`,
   `./art/train/wheel.webp?v=${VERSION}`,
+  ...['home', 'ride', 'wash', 'station']
+    .map(scene => `./art/scenery/${scene}.webp?v=${VERSION}`),
+  ...['bubbles', 'sponge', 'rinse', 'jigsaw']
+    .map(tool => `./art/tools/${tool}.webp?v=${VERSION}`),
   ...ANIMALS.map(animal => `./art/animals/${animal}.webp?v=${VERSION}`),
   ...['steam', 'passenger', 'freight']
     .map(scene => `./art/jigsaws/${scene}.webp?v=${VERSION}`),

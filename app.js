@@ -1,7 +1,8 @@
-import { animals, createAlbum } from './album.js?v=1.2.24';
-import { createJigsaw } from './jigsaw-view.js?v=1.2.24';
-import { createSound } from './sound.js?v=1.2.24';
-import { drawInfiniteTrack } from './track.js?v=1.2.24';
+import { animals, createAlbum } from './album.js?v=1.2.25';
+import { createJigsaw } from './jigsaw-view.js?v=1.2.25';
+import { createSound } from './sound.js?v=1.2.25';
+import { drawInfiniteTrack } from './track.js?v=1.2.25';
+import { createTrainWash } from './wash.js?v=1.2.25';
 
 const assetVersion = new URL(import.meta.url).search;
 
@@ -48,7 +49,6 @@ function createAnimalPortrait(name) {
   const goLabel = document.querySelector('#go-label');
   const gameTitle = document.querySelector('#game-title');
   const gameMessage = document.querySelector('#game-message');
-  const washMessage = document.querySelector('#wash-message');
   const soundToggle = document.querySelector('#sound-toggle');
   const soundIcon = document.querySelector('#sound-icon');
   const stationAnimal = document.querySelector('#station-animal');
@@ -59,10 +59,6 @@ function createAnimalPortrait(name) {
   const trackContext = trackCanvas.getContext('2d');
   const animalPicker = document.querySelector('#animal-picker');
   const animalButtons = [...animalPicker.querySelectorAll('button')];
-  const washToolButtons = [...document.querySelectorAll('[data-wash-tool]')];
-  const scrubButton = document.querySelector('[data-wash-tool="scrub"]');
-  const washBubbles = document.querySelector('#wash-bubbles');
-  const washStepLimit = 6;
   const minWhistleInterval = 5000;
   const maxWhistleInterval = 15000;
   const minHouseGap = 2000;
@@ -84,14 +80,15 @@ function createAnimalPortrait(name) {
   let mode = 'go';
   let activity = 'idle';
   let soundsOn = true;
+  const wash = createTrainWash(scene, washControls, {
+    sideways: portrait,
+    onSound: clip => { if (soundsOn) audio.play(clip, 'feedback'); },
+    onComplete: album.awardCompletion,
+  });
   let stationFriend = animals[0];
   let greeting;
   let rideFrame;
   let welcomeAnimationFrame;
-  let washSteps = 0;
-  let washRewarded = false;
-  let scrubGesture;
-  let dryTimer;
   let lastFrame;
   let worldDistance = 0;
   let stationDistance;
@@ -106,12 +103,8 @@ function createAnimalPortrait(name) {
       train.style.setProperty('--train-angle', '0rad');
       return;
     }
-    if (mode === 'wash') {
-      train.style.left = `${scene.clientWidth / 2}px`;
-      train.style.top = `${scene.clientHeight * 0.72}px`;
-      train.style.setProperty('--train-angle', '0rad');
-      return;
-    }
+    train.style.removeProperty('left');
+    train.style.removeProperty('top');
   }
 
   function positionStation() {
@@ -249,6 +242,7 @@ function createAnimalPortrait(name) {
 
   function pauseGame() {
     scene.classList.add('motion-paused');
+    wash.stopGesture();
     window.cancelAnimationFrame(rideFrame);
     rideFrame = undefined;
     cancelWhistleTimer();
@@ -375,98 +369,9 @@ function createAnimalPortrait(name) {
     station.style.removeProperty('left');
     station.style.removeProperty('right');
     scene.classList.remove('whistling');
-    window.clearTimeout(dryTimer);
-    washBubbles.replaceChildren();
-    selectScrub(false);
-    scene.classList.remove('wash-clean', 'wash-wet');
-    washSteps = 0;
-    washRewarded = false;
-    scene.style.setProperty('--wash-cleanliness', '0');
-    washMessage.textContent = 'Pick Scrub and swipe the train!';
+    wash.reset();
     layoutTrack();
     scheduleWhistle();
-  }
-
-  function stopScrub() {
-    if (scrubGesture && scene.hasPointerCapture(scrubGesture.id)) {
-      scene.releasePointerCapture(scrubGesture.id);
-    }
-    scrubGesture = undefined;
-    scene.classList.remove('scrubbing');
-  }
-
-  function selectScrub(selected) {
-    stopScrub();
-    scrubButton.setAttribute('aria-pressed', String(selected));
-    scene.classList.toggle('scrub-selected', selected);
-  }
-
-  function showWashBubbles(focusFirst) {
-    window.clearTimeout(dryTimer);
-    scene.classList.remove('wash-wet');
-    if (washRewarded) {
-      washSteps = 0;
-      washRewarded = false;
-      scene.style.setProperty('--wash-cleanliness', '0');
-      scene.classList.remove('wash-clean');
-    }
-    const bubbles = Array.from({ length: 36 }, (_, index) => {
-      const bubble = document.createElement('button');
-      bubble.type = 'button';
-      bubble.setAttribute('aria-label', `Pop bubble ${index + 1}`);
-      return bubble;
-    });
-    washBubbles.replaceChildren(...bubbles);
-    if (focusFirst) bubbles[0].focus();
-    washMessage.textContent = 'Pop the bubbles!';
-  }
-
-  function rinseTrain() {
-    if (washSteps === washStepLimit && !washRewarded) {
-      washRewarded = true;
-      album.awardCompletion();
-    }
-    washBubbles.replaceChildren();
-    scene.classList.add('wash-wet');
-    washMessage.textContent = 'Drip, drop! The train is drying.';
-    window.clearTimeout(dryTimer);
-    dryTimer = window.setTimeout(() => {
-      scene.classList.remove('wash-wet');
-      if (!scene.classList.contains('scrub-selected')) {
-        washMessage.textContent = washSteps === washStepLimit ? 'All clean! Tap Bubbles to wash again.' : 'Pick Scrub and swipe the train!';
-      }
-    }, 5000);
-  }
-
-  function scrubTrain(event) {
-    if (scrubGesture?.id !== event.pointerId) return;
-    const rect = train.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width;
-    const y = (event.clientY - rect.top) / rect.height;
-    if (x < 0 || x > 1 || y < 0 || y > 1) {
-      scrubGesture.previous = undefined;
-      scene.classList.remove('scrubbing');
-      return;
-    }
-    const sideways = portrait.matches;
-    train.style.setProperty('--sponge-x', `${(sideways ? y : x) * 100}%`);
-    train.style.setProperty('--sponge-y', `${(sideways ? 1 - x : y) * 100}%`);
-    scene.classList.add('scrubbing');
-    const previous = scrubGesture.previous;
-    scrubGesture.previous = { x, y };
-    if (!previous || washSteps === washStepLimit) return;
-
-    scrubGesture.distance += Math.hypot(x - previous.x, y - previous.y);
-    const steps = Math.floor(scrubGesture.distance / 0.22);
-    if (!steps) return;
-    scrubGesture.distance -= steps * 0.22;
-    washSteps = Math.min(washStepLimit, washSteps + steps);
-    scene.style.setProperty('--wash-cleanliness', String(washSteps / washStepLimit));
-    scene.classList.toggle('wash-clean', washSteps === washStepLimit);
-    washMessage.textContent = washSteps === washStepLimit
-      ? 'All clean! Time to rinse.'
-      : 'Keep swiping!';
-    if (soundsOn) audio.play(washSteps === washStepLimit ? 'arrival' : 'tap', 'feedback');
   }
 
   function resetWelcomeAnimation() {
@@ -548,42 +453,6 @@ function createAnimalPortrait(name) {
       goButton.focus();
     });
   });
-  washToolButtons.forEach(button => {
-    button.addEventListener('click', event => {
-      const tool = button.dataset.washTool;
-      selectScrub(tool === 'scrub');
-      if (tool === 'bubbles') showWashBubbles(event.detail === 0);
-      else if (tool === 'rinse') rinseTrain();
-      else {
-        washBubbles.replaceChildren();
-        washMessage.textContent = washSteps === washStepLimit ? 'All clean! Time to rinse.' : 'Swipe the sponge over the train!';
-      }
-      if (soundsOn) audio.play('tap', 'feedback');
-    });
-  });
-  washBubbles.addEventListener('click', event => {
-    const bubble = event.target.closest('button');
-    if (!bubble || bubble.disabled) return;
-    const focused = document.activeElement === bubble;
-    bubble.disabled = true;
-    if (focused) {
-      const next = washBubbles.querySelector('button:not(:disabled)');
-      (next ?? washToolButtons[0]).focus();
-    }
-    if (soundsOn) audio.play('tap', 'feedback');
-  });
-  scene.addEventListener('pointerdown', event => {
-    if (!scene.classList.contains('scrub-selected') || scrubGesture || event.button !== 0) return;
-    scrubGesture = { id: event.pointerId, distance: 0 };
-    scene.setPointerCapture(event.pointerId);
-    scrubTrain(event);
-  });
-  scene.addEventListener('pointermove', scrubTrain);
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    scene.addEventListener(type, event => {
-      if (scrubGesture?.id === event.pointerId) stopScrub();
-    });
-  }
   soundToggle.addEventListener('click', () => {
     soundsOn = !soundsOn;
     soundToggle.setAttribute('aria-pressed', String(soundsOn));
