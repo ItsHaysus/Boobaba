@@ -34,6 +34,8 @@ const artPaths = [
   'train-transparent.png',
   'art/train/body.webp',
   'art/train/wheel.webp',
+  ...['home', 'ride', 'wash', 'station'].map(scene => `art/scenery/${scene}.webp`),
+  ...['bubbles', 'sponge', 'rinse', 'jigsaw'].map(tool => `art/tools/${tool}.webp`),
   ...animals.map(animal => `art/animals/${animal.name.toLowerCase()}.webp`),
   ...Object.keys(sceneNames).map(scene => `art/jigsaws/${scene}.webp`),
 ];
@@ -151,18 +153,15 @@ test('PWA name and install icons reference the new branded assets', async () => 
   assert.ok(html.includes('<h1 class="visually-hidden" id="game-title">'));
   assert.ok(styles.includes('.visually-hidden'));
   assert.ok(html.includes('data-mode="wash"'));
-  assert.ok(html.includes('data-wash-tool="bubbles"'));
+  assert.ok(html.includes('data-wash-tool="soap"'));
   assert.ok(html.includes('data-wash-tool="scrub"'));
   assert.ok(html.includes('data-wash-tool="rinse"'));
+  assert.ok(html.includes('data-wash-tool="dry"'));
   assert.ok(html.includes('class="big-button whistle-button" id="whistle-button"'));
   assert.ok(html.includes('class="small-play-button" id="go-button"'));
   assert.ok(app.includes("audio.play('whistle', 'whistle')"));
-  assert.ok(app.includes('const washStepLimit = 6'));
-  assert.ok(app.includes("scene.style.setProperty('--wash-cleanliness'"));
-  assert.ok(html.includes('id="wash-bubbles"'));
-  assert.ok(styles.includes('.wash-mode.wash-wet .train-wet'));
-  assert.ok(styles.includes('.wash-mode.scrub-selected .wash-sponge'));
-  assert.ok(styles.includes('.wash-mode.wash-clean .train-button::after'));
+  assert.ok(html.includes('id="wash-work"'));
+  assert.ok(html.includes('id="wash-progress"'));
   assert.ok(app.includes("welcomeTrain.classList.add('animating')"));
   assert.ok(styles.includes('.welcome-train-button.animating .welcome-train'));
   assert.ok(sound.includes("session.type = 'playback'"));
@@ -215,9 +214,9 @@ test('native bundle includes the same rebuilt game art and audio as the web app'
   const audioPaths = (await readdir(new URL('audio/', root))).map(clip => `audio/${clip}`);
   const validationList = nativeLauncher.match(/static let requiredFiles = \[([^\]]+)\]/)[1];
   const required = new Set(Array.from(validationList.matchAll(/"([^"]+)"/g), match => match[1]));
-  for (const path of [...artPaths, ...audioPaths]) assert.ok(required.has(path), path);
+  for (const path of [...artPaths, ...audioPaths, 'wash.js']) assert.ok(required.has(path), path);
   await Promise.all(Array.from(required, path => readFile(new URL(`ios/BooBaba/WebApp/${path}`, root))));
-  for (const path of [...artPaths, ...audioPaths, 'album.js', 'jigsaw-view.js', 'sound.js']) {
+  for (const path of [...artPaths, ...audioPaths, 'album.js', 'jigsaw-view.js', 'sound.js', 'wash.js']) {
     const [web, native] = await Promise.all([
       readFile(new URL(path, root)),
       readFile(new URL(`ios/BooBaba/WebApp/${path}`, root)),
@@ -226,12 +225,16 @@ test('native bundle includes the same rebuilt game art and audio as the web app'
   }
 });
 
-test('game scenery uses vector artwork for its sun and grass', () => {
-  assert.match(html, /<svg class="sun" viewBox=/);
-  assert.match(html, /<svg class="grass-art" viewBox=/);
-  assert.doesNotMatch(html, /<div class="sun"/);
-  assert.doesNotMatch(html, /class="flowers"/);
-  assert.doesNotMatch(html, /☀️|🌼|🌷|🌱/);
+test('home, ride, wash, and station use the illustrated scenery', () => {
+  for (const [selector, scene] of [
+    ['.welcome-art', 'home'],
+    ['.scene', 'ride'],
+    ['.scene.wash-mode', 'wash'],
+    ['.station', 'station'],
+  ]) {
+    const rule = styles.split(`${selector} {`)[1]?.split('}')[0];
+    assert.ok(rule?.includes(`./art/scenery/${scene}.webp${versionQuery}`), selector);
+  }
 });
 
 test('animal houses arrive sooner without waiting on the far edge of the scene', () => {

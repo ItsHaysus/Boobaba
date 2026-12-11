@@ -1,4 +1,4 @@
-import { boardPoint, createPuzzle, difficulties, isComplete, pieceEdges, placePiece, puzzleSlot, sceneNames } from './jigsaw.js?v=1.2.24';
+import { boardPoint, createPuzzle, difficulties, isComplete, pieceEdges, placePiece, puzzleSlot, sceneNames } from './jigsaw.js?v=1.2.25';
 
 const artWidth = 960;
 const artHeight = 600;

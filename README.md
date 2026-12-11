@@ -3,7 +3,7 @@
 Boo-baba! is a small, installable train-play PWA for ages 3 and up. All three games use large touch controls and let children play at their own pace.
 
 - **Tap to go!** — ride along an endless track as houses scroll in from offscreen at random intervals. Match the house animal to hear its greeting and automatically continue, or press Go to skip the match. The whistle blows at random intervals, at least five seconds apart.
-- **Train Wash!** — fill the screen with bubbles, swipe the sponge over the train to clean it, then rinse and watch it dry. The sponge stays on the train until you choose another tool.
+- **Train Wash!** — soap six muddy spots, scrub off the dirt, rinse away the foam, and wipe off the water drops. Swipe across the train or tap each spot. The next tool lights up when all spots are finished.
 - **Train jigsaw** — put together original steam, passenger, and freight train scenes. Start with 6 large pieces or choose 12, 24, or 48. Drag a piece to its matching spot, or tap a piece and then a spot. The picture guide starts on for 6- and 12-piece puzzles and can be toggled at any level.
 
 The optional **Animal album** keeps postcards from animal matches, completed washes, and completed jigsaws. Tap an earned postcard to hear the animal say hello again. Postcards are saved only on this device in local storage.
@@ -12,7 +12,7 @@ Tap the train on the startup screen to hear its whistle. During play, the train 
 
 ## Art and audio
 
-The locomotive, six animal portraits, and three jigsaw scenes were generated locally in ComfyUI with Z-Image Turbo using art direction developed with Qwen3 14B in Ollama. The locomotive uses an alpha PNG for the ride and wash games, and the portraits and puzzle scenes use WebP. Puzzle pieces, thumbnails, and the picture guide all use the same artwork.
+The locomotive, scenery, six animal portraits, and jigsaw illustrations were generated locally in ComfyUI with Z-Image Turbo. The scenery and characters follow the locomotive's crinkled cardstock texture, raised cut-paper layers, and bright primary colors. The steam jigsaw places the same locomotive on an alpine backdrop. Puzzle pieces, thumbnails, and the picture guide share the same images. The art is bundled in `art/` for offline play.
 
 The six animal greetings were rendered locally with [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) and checked against the in-game text with Whisper. The train loop, whistle, tap, and arrival chime are synthesized effects. All ten clips are bundled as MP3s for offline playback.
 
@@ -40,7 +40,7 @@ Service workers require HTTPS or localhost. On iPhone or iPad, open the hosted s
 
 After the first successful online load, the service worker caches the app shell for offline use. It checks for updates on launch and when the app returns to the foreground. An update activates immediately, removes the previous Boo-baba! app cache, and reloads the page; the PWA does not need to be reinstalled. The small version watermark in the footer confirms which release is running. The hosting site must publish the new files for an update to become available.
 
-The app version is `1.2.24`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. The app requests playback audio-session mode where supported, which can let audio play while the device's silent switch is on; device or browser policies may still override this. When publishing a change, increment the version in `package.json` and the `pwa-version` meta tag in `index.html`. Update the `?v=` values in `index.html`, all local module imports, and the service-worker app shell. Add new modules and any assets needed offline to the service-worker shell, then run `npm test` to verify their cache entries and release versions.
+The app version is `1.2.25`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. The app requests playback audio-session mode where supported, which can let audio play while the device's silent switch is on; device or browser policies may still override this. When publishing a change, increment the version in `package.json` and the `pwa-version` meta tag in `index.html`. Update the `?v=` values in `index.html`, all local module imports, and the service-worker app shell. Add new modules and any assets needed offline to the service-worker shell, then run `npm test` to verify their cache entries and release versions.
 
 The versioned service-worker URL and asset URLs help avoid stale files in browser and hosting caches. Keep the package, page, and worker versions in sync.
 
