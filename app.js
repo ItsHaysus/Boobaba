@@ -1,8 +1,8 @@
-import { animals, createAlbum } from './album.js?v=1.2.26';
-import { createJigsaw } from './jigsaw-view.js?v=1.2.26';
-import { createSound } from './sound.js?v=1.2.26';
-import { drawInfiniteTrack } from './track.js?v=1.2.26';
-import { createTrainWash } from './wash.js?v=1.2.26';
+import { animals, createAlbum } from './album.js?v=1.2.27';
+import { createJigsaw } from './jigsaw-view.js?v=1.2.27';
+import { createSound } from './sound.js?v=1.2.27';
+import { drawInfiniteTrack } from './track.js?v=1.2.27';
+import { createTrainWash } from './wash.js?v=1.2.27';
 
 const assetVersion = new URL(import.meta.url).search;
 
@@ -21,6 +21,7 @@ function createAnimalPortrait(name) {
 
 (() => {
   if (!document.documentElement.classList.contains('installed')) return;
+  if (!window.__BOOBABA_NATIVE__) document.documentElement.classList.add('web-app');
 
   const app = document.querySelector('.app');
   const minimumWidth = 640;

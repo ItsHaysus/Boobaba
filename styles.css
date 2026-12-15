@@ -60,6 +60,15 @@ button:focus-visible, a:focus-visible { outline: 4px solid #e99745; outline-offs
 .install-guide h1 { font-size: 1.25rem; }
 .install-guide ol { margin: 6px 0 0; padding-left: 20px; }
 .install-guide p { margin: 0; }
+.install-support {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(120, 146, 162, .32);
+}
 
 .topbar {
   height: 58px;
@@ -97,7 +106,7 @@ main { flex: 1; display: flex; flex-direction: column; }
   height: clamp(150px, 30vh, 220px);
   overflow: hidden;
   border-radius: 34px;
-  background: #a9d9b2 url('./art/scenery/home.webp?v=1.2.26') center 70% / cover no-repeat;
+  background: #a9d9b2 url('./art/scenery/home.webp?v=1.2.27') center 70% / cover no-repeat;
 }
 .welcome-train-button {
   position: absolute;
@@ -196,14 +205,14 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   min-height: 250px;
   overflow: hidden;
   border-radius: 30px;
-  background: #aadbbc url('./art/scenery/ride.webp?v=1.2.26') center / cover no-repeat;
+  background: #aadbbc url('./art/scenery/ride.webp?v=1.2.27') center / cover no-repeat;
   isolation: isolate;
 }
 .scene::after {
   position: absolute;
   z-index: 2;
   inset: 0;
-  background: url('./art/scenery/ride-foreground.svg?v=1.2.26') center / cover no-repeat;
+  background: url('./art/scenery/ride-foreground.svg?v=1.2.27') center / cover no-repeat;
   content: "";
   pointer-events: none;
 }
@@ -219,7 +228,7 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  background: url('./art/scenery/station.webp?v=1.2.26') center bottom / 100% 100% no-repeat;
+  background: url('./art/scenery/station.webp?v=1.2.27') center bottom / 100% 100% no-repeat;
 }
 .station-sign {
   position: absolute;
@@ -377,7 +386,7 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
 .scene.wash-mode {
   container-type: size;
   --wash-train-width: min(58%, 300px, 112cqh);
-  background: #a8dece url('./art/scenery/wash.webp?v=1.2.26') center / cover no-repeat;
+  background: #a8dece url('./art/scenery/wash.webp?v=1.2.27') center / cover no-repeat;
 }
 .wash-mode .station,
 .wash-mode .track { display: none; }
@@ -432,7 +441,7 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
 .wash-spot:is([data-surface="soapy"], [data-surface="scrubbed"], [data-surface="foam"])::after {
   width: 80%;
   aspect-ratio: 1;
-  background: url('./art/tools/bubbles.webp?v=1.2.26') center / contain no-repeat;
+  background: url('./art/tools/bubbles.webp?v=1.2.27') center / contain no-repeat;
   filter: drop-shadow(0 1px 1px #193e6b55);
 }
 .wash-spot[data-surface="soapy"]::after { width: 54%; transform: translate(25%, -26%); }
@@ -483,13 +492,13 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
 }
 .wash-work[data-tool="soap"] .wash-cursor {
   width: 38px;
-  background: url('./art/tools/bubbles.webp?v=1.2.26') center / contain no-repeat;
+  background: url('./art/tools/bubbles.webp?v=1.2.27') center / contain no-repeat;
 }
 .wash-work[data-tool="scrub"] .wash-cursor {
-  background: url('./art/tools/sponge.webp?v=1.2.26') center / contain no-repeat;
+  background: url('./art/tools/sponge.webp?v=1.2.27') center / contain no-repeat;
 }
 .wash-work[data-tool="rinse"] .wash-cursor {
-  background: url('./art/tools/rinse.webp?v=1.2.26') center / contain no-repeat;
+  background: url('./art/tools/rinse.webp?v=1.2.27') center / contain no-repeat;
 }
 :is(.wash-work[data-tool="dry"] .wash-cursor, .wash-cloth) {
   aspect-ratio: 4 / 3;
@@ -615,11 +624,29 @@ footer {
   font-size: .78rem;
   font-weight: 700;
 }
-footer span { padding: 0 4px; }
+.home-support { display: none; color: #365b72; }
+.web-app .app:has(#home-screen:not([hidden])) .home-support {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.support-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #e9f7ff;
+  color: #255b7b;
+  font-weight: 800;
+  text-underline-offset: .15em;
+}
 .version-watermark {
   position: absolute;
   right: 0;
   bottom: 1px;
+  padding: 0 4px;
   color: #7892a2;
   font-size: .62rem;
   font-weight: 600;
@@ -631,7 +658,7 @@ footer span { padding: 0 4px; }
   body { background: linear-gradient(180deg, #131f2e 0%, #182838 74%); }
 
   .brand, h1 { color: #b6e4ff; }
-  .eyebrow, .intro, .game-message, footer, .version-watermark { color: #b3c8d9; }
+  .eyebrow, .intro, .game-message, footer, .home-support, .version-watermark { color: #b3c8d9; }
   .install-guide { background: #253b50; }
   .sound-toggle, .back-button, .small-play-button, .piece-button {
     background: #253b50;
