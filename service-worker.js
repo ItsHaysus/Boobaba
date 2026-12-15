@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'boobaba-';
-const VERSION = new URL(self.location.href).searchParams.get('v') || 'unversioned';
+const VERSION = '1.3.1';
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const ANIMALS = ['bear', 'rabbit', 'fox', 'panda', 'frog', 'cat'];
 const SHELL = [
@@ -8,15 +8,8 @@ const SHELL = [
   './?play=1',
   './privacy.html',
   './grown-ups.html',
-  './grown-ups.js?v=1.3.0',
-  './styles.css?v=1.3.0',
-  './app.js?v=1.3.0',
-  './album.js?v=1.3.0',
-  './track.js?v=1.3.0',
-  './sound.js?v=1.3.0',
-  './jigsaw.js?v=1.3.0',
-  './jigsaw-view.js?v=1.3.0',
-  './wash.js?v=1.3.0',
+  ...['grown-ups.js', 'styles.css', 'app.js', 'album.js', 'track.js', 'sound.js', 'jigsaw.js', 'jigsaw-view.js', 'wash.js']
+    .map(file => `./${file}?v=${VERSION}`),
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
@@ -50,6 +43,12 @@ self.addEventListener('activate', event => {
       .map(name => caches.delete(name)));
     await self.clients.claim();
   })());
+});
+
+self.addEventListener('message', event => {
+  if (event.data?.type === 'boobaba:get-version') {
+    event.source?.postMessage({ type: 'boobaba:version', version: VERSION });
+  }
 });
 
 self.addEventListener('fetch', event => {
@@ -98,13 +97,15 @@ async function audioRange(response, range) {
 
 async function networkFirst(request) {
   const cache = await caches.open(CACHE_NAME);
+  let response;
   try {
-    const response = await fetch(request, { cache: 'no-store' });
-    if (response.ok) await cache.put(request, response.clone());
-    return response;
+    response = await fetch(request, { cache: 'no-store' });
   } catch (error) {
     const cached = await cache.match(request);
     if (cached) return cached;
     throw error;
   }
+  if (response.status >= 500) return (await cache.match(request)) ?? response;
+  if (response.ok) await cache.put(request, response.clone()).catch(() => {});
+  return response;
 }

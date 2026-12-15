@@ -32,7 +32,7 @@ const origin = 'https://boobaba.test';
 const version = packageInfo.version;
 const base = new URL('/', origin);
 const versionQuery = `?v=${version}`;
-const workerUrl = new URL(`service-worker.js${versionQuery}`, base);
+const workerUrl = new URL('service-worker.js', base);
 const artPaths = [
   'train-transparent.png',
   'art/train/body.webp',
@@ -95,7 +95,7 @@ test('module discovery follows static, re-exported, and literal dynamic dependen
 test('release version and installed shell cover local assets and transitive module imports', async () => {
   assert.ok(html.includes(`<meta name="pwa-version" content="${version}">`));
   assert.match(html, /watermark\.textContent = `v\$\{version\}`/);
-  assert.ok(html.includes('register(`./service-worker.js?v=${encodeURIComponent(version)}`'));
+  assert.ok(html.includes("register('./service-worker.js'"));
 
   const shell = await installedShell();
   const checked = new Set();
