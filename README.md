@@ -40,7 +40,7 @@ Service workers require HTTPS or localhost. On iPhone or iPad, open the hosted s
 
 After the first successful online load, the service worker caches the app shell for offline use. It checks for updates on launch and when the app returns to the foreground. An update activates immediately, removes the previous Boo-baba! app cache, and reloads the page; the PWA does not need to be reinstalled. The small version watermark in the footer confirms which release is running. The hosting site must publish the new files for an update to become available.
 
-The app version is `1.2.27`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. The app requests playback audio-session mode where supported, which can let audio play while the device's silent switch is on; device or browser policies may still override this. When publishing a change, increment the version in `package.json` and the `pwa-version` meta tag in `index.html`. Update the `?v=` values in `index.html`, all local module imports, and the service-worker app shell. Add new modules and any assets needed offline to the service-worker shell, then run `npm test` to verify their cache entries and release versions.
+The app version is `1.2.28`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. The app requests playback audio-session mode where supported, which can let audio play while the device's silent switch is on; device or browser policies may still override this. When publishing a change, increment the version in `package.json` and the `pwa-version` meta tag in `index.html`. Update the `?v=` values in `index.html`, all local module imports, and the service-worker app shell. Add new modules and any assets needed offline to the service-worker shell, then run `npm test` to verify their cache entries and release versions.
 
 The versioned service-worker URL and asset URLs help avoid stale files in browser and hosting caches. Keep the package, page, and worker versions in sync.
 
@@ -49,6 +49,14 @@ The versioned service-worker URL and asset URLs help avoid stale files in browse
 Boo-baba! is a static site and has no build step. The workflow in `.github/workflows/pages.yml` publishes the repository on every push to `main`.
 
 To enable it, open the repository's **Settings → Pages** and select **GitHub Actions** as the build and deployment source. After the first successful workflow run, use the Pages URL shown in the repository settings to install the PWA.
+
+### Google Search Console
+
+1. Add `https://itshaysus.github.io/Boobaba/` as a **URL prefix** property in [Google Search Console](https://search.google.com/search-console/).
+2. Choose **HTML file**, place the downloaded verification file in the repository root, and publish the site. Keep the file at its original name and URL so Google can recheck ownership.
+3. Click **Verify**, then submit `sitemap.xml` under **Sitemaps**. Use **URL Inspection** for the homepage to review its indexing status or request indexing.
+
+If the public URL changes, update the canonical URL and social preview URLs in the page and the URL in `sitemap.xml` together.
 
 ## Build the native iOS app
 

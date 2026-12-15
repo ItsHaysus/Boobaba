@@ -148,7 +148,7 @@ test('release version and installed shell cover local assets and transitive modu
 test('PWA name and install icons reference the new branded assets', async () => {
   assert.equal(manifest.name, 'Boo-baba!');
   assert.equal(manifest.short_name, 'Boo-baba!');
-  assert.ok(html.includes('<title>Boo-baba! — Little Train Play</title>'));
+  assert.ok(html.includes('<title>Boo-baba! | Free Train Games for Kids</title>'));
   assert.ok(html.includes('<span>Boo-baba!</span>'));
   assert.ok(html.includes('id="welcome-train" type="button" aria-label="Play the train whistle"'));
   assert.ok(html.includes('<h1 class="visually-hidden" id="game-title">'));
