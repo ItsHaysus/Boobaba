@@ -28,7 +28,7 @@ No dependencies or build step are needed. Requires Python 3 to serve the files a
 python3 -m http.server 8000
 ```
 
-Open [http://localhost:8000](http://localhost:8000) in a browser to play without installing. In another terminal, run the tests with:
+Open [http://localhost:8000](http://localhost:8000) to play or [the landing page preview](http://localhost:8000/?site=1) to preview the public website. On the hosted site, visitors can play in their browser or install the game. In another terminal, run the tests with:
 
 ```sh
 npm test
@@ -40,7 +40,7 @@ Service workers require HTTPS or localhost. On iPhone or iPad, open the hosted s
 
 After the first successful online load, the service worker caches the app shell for offline use. It checks for updates on launch and when the app returns to the foreground. An update activates immediately, removes the previous Boo-baba! app cache, and reloads the page; the PWA does not need to be reinstalled. The small version watermark in the footer confirms which release is running. The hosting site must publish the new files for an update to become available.
 
-The app version is `1.2.29`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. The app requests playback audio-session mode where supported, which can let audio play while the device's silent switch is on; device or browser policies may still override this. When publishing a change, increment the version in `package.json` and the `pwa-version` meta tag in `index.html`. Update the `?v=` values in `index.html`, all local module imports, and the service-worker app shell. Add new modules and any assets needed offline to the service-worker shell, then run `npm test` to verify their cache entries and release versions.
+The app version is `1.3.0`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. The app requests playback audio-session mode where supported, which can let audio play while the device's silent switch is on; device or browser policies may still override this. When publishing a change, increment the version in `package.json` and the `pwa-version` meta tag in `index.html`. Update the `?v=` values in `index.html`, all local module imports, and the service-worker app shell. Add new modules and any assets needed offline to the service-worker shell, then run `npm test` to verify their cache entries and release versions.
 
 The versioned service-worker URL and asset URLs help avoid stale files in browser and hosting caches. Keep the package, page, and worker versions in sync.
 
@@ -58,11 +58,17 @@ To enable it, open the repository's **Settings → Pages** and select **GitHub A
 
 If the public URL changes, update the canonical URL and social preview URLs in the page and the URL in `sitemap.xml` together.
 
+### Grown-ups and privacy
+
+The web-only grown-ups page keeps the Ko-fi link behind a locally evaluated math question. The answer is discarded. Tips are optional and unlock no game content. The [public privacy notice](https://itshaysus.github.io/Boobaba/privacy.html) covers device storage, GitHub Pages hosting, and Ko-fi. The project’s GitHub issue tracker is the public contact for grown-ups.
+
 ## Build the native iOS app
 
 The `ios/BooBaba.xcodeproj` project packages the game files in the app bundle and presents them in a native `WKWebView`, so the games and audio work offline. To build an installable IPA, open the project in Xcode, select your Apple Developer team under **Signing & Capabilities**, choose a real iPhone or iPad (or **Any iOS Device**), then use **Product → Archive** and distribute the archive as an App Store Connect or development build. An Apple signing identity and provisioning profile are required to install or distribute the IPA.
 
 The `ios/BooBaba/WebApp` folder is the app's bundled copy of the web game. Copy updated pages, styles, JavaScript modules, the train image, and the `art/` and `audio/` assets into that folder. The native install icon lives in `ios/BooBaba/Assets.xcassets/AppIcon.appiconset`.
+
+For a Kids Category submission, enter the public privacy notice URL in App Store Connect and review the age-rating and App Privacy answers for the submitted build. The native app has a local privacy notice. The native bundle excludes the web-only grown-ups page and tipping flow. See [Apple’s Kids Category guidance](https://developer.apple.com/kids/).
 
 ## License
 

@@ -87,7 +87,7 @@ private struct GameWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let contentController = WKUserContentController()
         contentController.addUserScript(WKUserScript(
-            source: "window.__BOOBABA_NATIVE__ = true; document.documentElement.classList.add('installed');",
+            source: "window.__BOOBABA_NATIVE__ = true;",
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         ))
@@ -137,6 +137,7 @@ private struct GameWebView: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            webView.scrollView.isScrollEnabled = webView.url?.path == "/privacy.html"
             loadState.wrappedValue = .ready
         }
 
