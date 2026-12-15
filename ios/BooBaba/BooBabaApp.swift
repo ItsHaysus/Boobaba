@@ -54,7 +54,7 @@ private enum GameResources {
         "art/scenery/home.webp", "art/scenery/ride.webp", "art/scenery/ride-foreground.svg",
         "art/scenery/station.webp", "art/scenery/wash.webp",
         "art/tools/bubbles.webp", "art/tools/jigsaw.webp", "art/tools/rinse.webp", "art/tools/sponge.webp",
-        "audio/arrival.mp3", "audio/bear.mp3", "audio/cat.mp3",
+        "audio/all-aboard.mp3", "audio/arrival.mp3", "audio/bear.mp3", "audio/cat.mp3",
         "audio/fox.mp3", "audio/frog.mp3", "audio/panda.mp3",
         "audio/rabbit.mp3", "audio/tap.mp3", "audio/train.mp3",
         "audio/whistle.mp3"

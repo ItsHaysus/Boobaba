@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'boobaba-';
-const VERSION = '1.3.1';
+const VERSION = '1.3.2';
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const ANIMALS = ['bear', 'rabbit', 'fox', 'panda', 'frog', 'cat'];
 const SHELL = [
@@ -26,7 +26,7 @@ const SHELL = [
   ...ANIMALS.map(animal => `./art/animals/${animal}.webp?v=${VERSION}`),
   ...['steam', 'passenger', 'freight']
     .map(scene => `./art/jigsaws/${scene}.webp?v=${VERSION}`),
-  ...['train', 'whistle', 'tap', 'arrival', ...ANIMALS]
+  ...['train', 'whistle', 'tap', 'arrival', 'all-aboard', ...ANIMALS]
     .map(clip => `./audio/${clip}.mp3?v=${VERSION}`),
 ];
 
