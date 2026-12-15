@@ -16,7 +16,7 @@ test('installs the current app shell and removes older Boo-baba caches on activa
   const deleted = [];
   let claimed = false;
   const self = {
-    location: { href: `https://example.test/service-worker.js?v=${version}` },
+    location: { href: 'https://example.test/service-worker.js?v=1.3.0' },
     addEventListener: (name, listener) => listeners.set(name, listener),
     skipWaiting: async () => {},
     clients: { claim: async () => { claimed = true; } },
@@ -50,13 +50,43 @@ test('installs the current app shell and removes older Boo-baba caches on activa
   assert.deepEqual(opened, [`boobaba-${version}`]);
   assert.deepEqual(deleted, ['boobaba-1.0.1']);
   assert.equal(claimed, true);
+
+  let reply;
+  listeners.get('message')({
+    data: { type: 'boobaba:get-version' },
+    source: { postMessage: message => { reply = message; } },
+  });
+  assert.equal(reply.type, 'boobaba:version');
+  assert.equal(reply.version, version);
+});
+
+test('opens the cached page on a temporary server error and retains real not-found responses', async () => {
+  const rootURL = 'https://example.test/Boobaba/';
+  const listeners = new Map();
+  const cached = new Response('Offline app');
+  let status = 503;
+  runInNewContext(source, {
+    URL,
+    self: { location: new URL('service-worker.js', rootURL), addEventListener: (name, listener) => listeners.set(name, listener) },
+    caches: { open: async () => ({ match: async ({ url }) => url === rootURL ? cached : undefined }) },
+    fetch: async () => new Response(null, { status }),
+  });
+
+  const navigate = url => new Promise(resolve => listeners.get('fetch')({
+    request: { method: 'GET', mode: 'navigate', url },
+    respondWith: resolve,
+  }));
+  assert.equal(await navigate(rootURL), cached);
+  assert.equal((await navigate(rootURL + 'other.html')).status, 503);
+  status = 404;
+  assert.equal((await navigate(rootURL)).status, 404);
 });
 
 test('serves Safari audio probes and seeks from the cached clip', async () => {
   const origin = 'https://example.test';
   const listeners = new Map();
   const self = {
-    location: new URL(`/service-worker.js?v=${version}`, origin),
+    location: new URL('/service-worker.js', origin),
     addEventListener: (name, listener) => listeners.set(name, listener),
   };
   const clip = new Uint8Array([1, 2, 3, 4, 5]);
