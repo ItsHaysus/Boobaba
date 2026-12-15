@@ -210,6 +210,17 @@ test('native bundle uses the same page and styles as the web app', () => {
   assert.equal(nativeApp, app);
 });
 
+test('both Ko-fi links open separately from the game', () => {
+  const supportLinks = html.match(/<a\b[^>]*\bhref="https:\/\/ko-fi\.com\/itshaysus"[^>]*>/g) ?? [];
+  assert.equal(supportLinks.length, 2);
+  for (const link of supportLinks) {
+    assert.match(link, /\btarget="_blank"/);
+    const rel = link.match(/\brel="([^"]*)"/)?.[1].split(/\s+/) ?? [];
+    assert.ok(rel.includes('noopener'));
+    assert.ok(rel.includes('noreferrer'));
+  }
+});
+
 test('native bundle includes the same rebuilt game art and audio as the web app', async () => {
   assert.match(nativeWebView, /case "webp":\s*return \("image\/webp", nil\)/);
   assert.match(nativeWebView, /case "svg":\s*return \("image\/svg\+xml", "utf-8"\)/);
