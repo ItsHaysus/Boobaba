@@ -1,4 +1,4 @@
-import { boardPoint, createPuzzle, difficulties, isComplete, pieceEdges, placePiece, puzzleSlot, sceneNames } from './jigsaw.js?v=1.2.29';
+import { boardPoint, createPuzzle, difficulties, isComplete, pieceEdges, placePiece, puzzleSlot, sceneNames } from './jigsaw.js?v=1.3.0';
 
 const artWidth = 960;
 const artHeight = 600;
@@ -112,7 +112,7 @@ export function createJigsaw(screen, { onHome, onComplete, sideways }) {
     selection.hidden = false;
     selectionStatus.hidden = true;
     title.textContent = 'Train jigsaw';
-    selection.querySelector('[name=scene]:checked').focus();
+    selection.querySelector('[name=scene]:checked').focus({ preventScroll: true });
   }
 
   function pieceImage(piece) {

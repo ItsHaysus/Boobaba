@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <title>For Grown-ups | Boo-baba!</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=1.3.0">
+  <script defer src="./grown-ups.js?v=1.3.0"></script>
+</head>
+<body>
+  <main class="info-page">
+    <a class="brand" href="./">Boo-baba!</a>
+    <h1>For grown-ups</h1>
+    <p>All three games are free. Boo-baba! has no ads, accounts, or analytics. Animal album postcards stay on the device.</p>
+    <a href="./privacy.html">Read the privacy notice</a>
+
+    <section class="info-card" aria-labelledby="tip-title">
+      <h2 id="tip-title">Leave a one-time tip</h2>
+      <p>Grown-ups can support the creator with an optional tip. Ko-fi opens separately and handles the payment.</p>
+      <noscript><p>JavaScript is needed for the grown-up check.</p></noscript>
+      <form class="tip-form" id="tip-check" hidden>
+        <label for="tip-answer" id="tip-question">Solve the grown-up check</label>
+        <input id="tip-answer" inputmode="numeric" autocomplete="off" maxlength="2" required aria-describedby="tip-status">
+        <p id="tip-status" role="status"></p>
+        <button class="site-button" type="submit">Continue</button>
+      </form>
+      <div id="tip-unlocked" hidden>
+        <p>Ko-fi and its payment providers handle your details. Please leave children’s information out of any tip message.</p>
+        <a class="site-button" id="tip-link" href="https://ko-fi.com/itshaysus" target="_blank" rel="noopener noreferrer">Open Ko-fi</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

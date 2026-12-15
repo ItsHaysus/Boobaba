@@ -7,7 +7,7 @@ import { sceneNames } from '../jigsaw.js';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
-const [html, app, worker, styles, manifestText, packageText, sound, nativeWebView, nativeHTML, nativeStyles, nativeApp, nativeProject, nativeLauncher] = await Promise.all([
+const [html, app, worker, styles, manifestText, packageText, sound, nativeWebView, nativeHTML, nativeStyles, nativeApp, nativeProject, nativeLauncher, privacyPage, grownUpsPage, nativePrivacy] = await Promise.all([
   read('index.html'),
   read('app.js'),
   read('service-worker.js'),
@@ -21,6 +21,9 @@ const [html, app, worker, styles, manifestText, packageText, sound, nativeWebVie
   read('ios/BooBaba/WebApp/app.js'),
   read('ios/BooBaba.xcodeproj/project.pbxproj'),
   read('ios/BooBaba/BooBabaApp.swift'),
+  read('privacy.html'),
+  read('grown-ups.html'),
+  read('ios/BooBaba/WebApp/privacy.html'),
 ]);
 const manifest = JSON.parse(manifestText);
 const packageInfo = JSON.parse(packageText);
@@ -102,8 +105,10 @@ test('release version and installed shell cover local assets and transitive modu
     [base, manifest.start_url],
     ...manifest.icons.map(icon => [base, icon.src]),
     ...artPaths.map(path => [base, `./${path}${versionQuery}`]),
-    ...Array.from(html.matchAll(/\b(?:src|href)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/g),
-      ([, doubleQuoted, singleQuoted, unquoted]) => [base, doubleQuoted ?? singleQuoted ?? unquoted]),
+    ...[html, privacyPage, grownUpsPage].flatMap(page => Array.from(
+      page.matchAll(/\b(?:src|href)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/g),
+      ([, doubleQuoted, singleQuoted, unquoted]) => [base, doubleQuoted ?? singleQuoted ?? unquoted],
+    )),
     ...(await readdir(new URL('audio/', root)))
       .filter(file => file.endsWith('.mp3'))
       .map(file => [base, `./audio/${file}${versionQuery}`]),
@@ -176,7 +181,7 @@ test('PWA name and install icons reference the new branded assets', async () => 
   assert.ok(iconPaths.includes('./icon-192.png'));
   assert.ok(iconPaths.includes('./icon-512.png'));
   assert.ok(html.includes('./icon-180.png'));
-  assert.ok(html.includes('maximum-scale=1, user-scalable=no'));
+  assert.match(html, /name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/);
   assert.ok(worker.includes('./train-transparent.png'));
   const paths = [...iconPaths, './icon-180.png'];
   await Promise.all(paths.map(path => readFile(new URL(path.slice(2), root))));
@@ -193,13 +198,15 @@ test("native scheme responses allow the installed app's JavaScript modules to lo
   assert.match(nativeWebView, /HTTPURLResponse\([\s\S]*?"Access-Control-Allow-Origin": "\*"/);
 });
 
-test('native app supports only landscape orientations and keeps the game visible in a portrait viewport', () => {
+test('native app supports iPad rotation while keeping landscape play on both devices', () => {
   const landscape = 'UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight';
-  for (const device of ['iPhone', 'iPad']) {
+  const portrait = 'UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown';
+  for (const [device, orientations] of [['iPhone', landscape], ['iPad', `${portrait} ${landscape}`]]) {
     const settings = new RegExp(`INFOPLIST_KEY_UISupportedInterfaceOrientations_${device} = "([^"]+)"`, 'g');
-    assert.deepEqual(Array.from(nativeProject.matchAll(settings), match => match[1]), [landscape, landscape]);
+    assert.deepEqual(Array.from(nativeProject.matchAll(settings), match => match[1]), [orientations, orientations]);
   }
-  assert.match(nativeWebView, /classList\.add\('installed'\)/);
+  assert.match(nativeWebView, /window\.__BOOBABA_NATIVE__ = true/);
+  assert.match(nativeHTML, /if \(window\.__BOOBABA_NATIVE__ \|\| installed/);
   assert.doesNotMatch(nativeHTML, /orientation-prompt/);
   assert.match(nativeStyles, /@media \(orientation: portrait\)\s*\{\s*\.installed body\s*\{[^}]*transform: rotate\(90deg\)/);
 });
@@ -210,15 +217,13 @@ test('native bundle uses the same page and styles as the web app', () => {
   assert.equal(nativeApp, app);
 });
 
-test('both Ko-fi links open separately from the game', () => {
-  const supportLinks = html.match(/<a\b[^>]*\bhref="https:\/\/ko-fi\.com\/itshaysus"[^>]*>/g) ?? [];
-  assert.equal(supportLinks.length, 2);
-  for (const link of supportLinks) {
-    assert.match(link, /\btarget="_blank"/);
-    const rel = link.match(/\brel="([^"]*)"/)?.[1].split(/\s+/) ?? [];
-    assert.ok(rel.includes('noopener'));
-    assert.ok(rel.includes('noreferrer'));
-  }
+test('the game opens the web-only grown-up check separately and bundles local privacy', async () => {
+  assert.doesNotMatch(html, /https:\/\/ko-fi\.com/);
+  assert.match(html, /class="web-only" href="\.\/grown-ups\.html" target="_blank" rel="noopener noreferrer"/);
+  assert.match(grownUpsPage, /id="tip-unlocked" hidden>[\s\S]*?href="https:\/\/ko-fi\.com\/itshaysus" target="_blank" rel="noopener noreferrer"/);
+  assert.match(nativePrivacy, /<h1>Privacy notice<\/h1>/);
+  assert.doesNotMatch(nativePrivacy, /(?:href|src)="https?:/);
+  await assert.rejects(read('ios/BooBaba/WebApp/grown-ups.html'), { code: 'ENOENT' });
 });
 
 test('native bundle includes the same rebuilt game art and audio as the web app', async () => {

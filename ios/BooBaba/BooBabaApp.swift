@@ -44,7 +44,7 @@ private struct ContentView: View {
 private enum GameResources {
     // Keep this list in sync with the game's bundled runtime dependencies.
     private static let requiredFiles = [
-        "index.html", "styles.css", "app.js", "album.js",
+        "index.html", "privacy.html", "styles.css", "app.js", "album.js",
         "jigsaw.js", "jigsaw-view.js", "wash.js",
         "sound.js", "track.js", "train-transparent.png",
         "art/train/body.webp", "art/train/wheel.webp",
