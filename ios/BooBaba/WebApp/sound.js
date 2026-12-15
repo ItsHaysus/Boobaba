@@ -1,5 +1,5 @@
 const assetVersion = new URL(import.meta.url).search;
-const clips = ['train', 'whistle', 'tap', 'arrival', 'bear', 'rabbit', 'fox', 'panda', 'frog', 'cat'];
+const clips = ['train', 'whistle', 'tap', 'arrival', 'all-aboard', 'bear', 'rabbit', 'fox', 'panda', 'frog', 'cat'];
 
 function requestPlaybackAudioSession() {
   const session = globalThis.navigator?.audioSession;

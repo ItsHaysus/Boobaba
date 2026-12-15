@@ -1,8 +1,8 @@
-import { animals, createAlbum } from './album.js?v=1.3.1';
-import { createJigsaw } from './jigsaw-view.js?v=1.3.1';
-import { createSound } from './sound.js?v=1.3.1';
-import { drawInfiniteTrack } from './track.js?v=1.3.1';
-import { createTrainWash } from './wash.js?v=1.3.1';
+import { animals, createAlbum } from './album.js?v=1.3.2';
+import { createJigsaw } from './jigsaw-view.js?v=1.3.2';
+import { createSound } from './sound.js?v=1.3.2';
+import { drawInfiniteTrack } from './track.js?v=1.3.2';
+import { createTrainWash } from './wash.js?v=1.3.2';
 
 const assetVersion = new URL(import.meta.url).search;
 
@@ -312,7 +312,8 @@ function createAnimalPortrait(name) {
       prepareNextHouse();
     }
     setActivity('ride');
-    gameMessage.textContent = mode === 'go' ? 'Chugga, chugga, choo-choo!' : gameMessage.textContent;
+    gameMessage.textContent = 'All aboard!';
+    if (soundsOn && appFocused && !document.hidden) audio.play('all-aboard', 'voice');
     resumeGame();
   }
 

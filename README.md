@@ -8,13 +8,13 @@ Boo-baba! is a small, installable train-play PWA for ages 3 and up. All three ga
 
 The optional **Animal album** keeps postcards from animal matches, completed washes, and completed jigsaws. Tap an earned postcard to hear the animal say hello again. Postcards are saved only on this device in local storage.
 
-Tap the train on the startup screen to hear its whistle. During play, the train chugs while it moves, the whistle blows at random intervals, and each animal has its own spoken greeting. Use the speaker button to mute or unmute. The game stops audio when minimized or interrupted, then resumes when you return. The app does not collect or transmit personal data.
+Tap the train on the startup screen to hear its whistle. Each departure shows “All aboard!” and plays the conductor’s call when sound is on. The train chugs while it moves, the whistle blows at random intervals, and each animal has its own spoken greeting. Use the speaker button to mute or unmute. The game stops audio when minimized or interrupted, then resumes when you return. The app does not collect or transmit personal data.
 
 ## Art and audio
 
 The locomotive, scenery, six animal portraits, and jigsaw illustrations were generated locally in ComfyUI with Z-Image Turbo. The scenery and characters follow the locomotive's crinkled cardstock texture, raised cut-paper layers, and bright primary colors. The steam jigsaw places the same locomotive on an alpine backdrop. Puzzle pieces, thumbnails, and the picture guide share the same images. The art is bundled in `art/` for offline play.
 
-The six animal greetings were rendered locally with [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) and checked against the in-game text with Whisper. The train loop, whistle, tap, and arrival chime are synthesized effects. All ten clips are bundled as MP3s for offline playback.
+The six animal greetings and the conductor’s call were rendered locally with [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) and checked against the in-game text with Whisper. The train loop, whistle, tap, and arrival chime are synthesized effects. All clips are bundled as MP3s for offline playback.
 
 The moving locomotive uses separate cut-paper body and wheel layers. The coupling rod follows the wheels, and the short and long steam puffs follow the whistle. Match, wash, and jigsaw actions have brief visual feedback. The game uses still artwork and static cues when the device requests reduced motion.
 
@@ -40,7 +40,7 @@ Service workers require HTTPS or localhost. On iPhone or iPad, open the hosted s
 
 After the first successful online load, the service worker caches the app shell for offline use. It checks for updates on launch and when the app returns to the foreground. An update activates immediately and reloads the page if it is running an older release. The small version watermark in the footer confirms which release is running. The offline cache also handles temporary server errors.
 
-The app version is `1.3.1`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. The app requests playback audio-session mode where supported, which can let audio play while the device's silent switch is on; device or browser policies may still override this. When publishing a change, increment the version in `package.json`, the `pwa-version` meta tag in `index.html`, and `VERSION` in `service-worker.js`. Update the `?v=` values for local assets and module imports. Add new modules and any assets needed offline to the service-worker shell, then run `npm test` to verify their cache entries and release versions.
+The app version is `1.3.2`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. The app requests playback audio-session mode where supported, which can let audio play while the device's silent switch is on; device or browser policies may still override this. When publishing a change, increment the version in `package.json`, the `pwa-version` meta tag in `index.html`, and `VERSION` in `service-worker.js`. Update the `?v=` values for local assets and module imports. Add new modules and any assets needed offline to the service-worker shell, then run `npm test` to verify their cache entries and release versions.
 
 The service worker stays at a stable URL. Versioned assets and caches keep each release’s offline files together.
 
