@@ -35,6 +35,7 @@ const artPaths = [
   'art/train/body.webp',
   'art/train/wheel.webp',
   ...['home', 'ride', 'wash', 'station'].map(scene => `art/scenery/${scene}.webp`),
+  'art/scenery/ride-foreground.svg',
   ...['bubbles', 'sponge', 'rinse', 'jigsaw'].map(tool => `art/tools/${tool}.webp`),
   ...animals.map(animal => `art/animals/${animal.name.toLowerCase()}.webp`),
   ...Object.keys(sceneNames).map(scene => `art/jigsaws/${scene}.webp`),
@@ -211,6 +212,7 @@ test('native bundle uses the same page and styles as the web app', () => {
 
 test('native bundle includes the same rebuilt game art and audio as the web app', async () => {
   assert.match(nativeWebView, /case "webp":\s*return \("image\/webp", nil\)/);
+  assert.match(nativeWebView, /case "svg":\s*return \("image\/svg\+xml", "utf-8"\)/);
   const audioPaths = (await readdir(new URL('audio/', root))).map(clip => `audio/${clip}`);
   const validationList = nativeLauncher.match(/static let requiredFiles = \[([^\]]+)\]/)[1];
   const required = new Set(Array.from(validationList.matchAll(/"([^"]+)"/g), match => match[1]));
@@ -235,6 +237,13 @@ test('home, ride, wash, and station use the illustrated scenery', () => {
     const rule = styles.split(`${selector} {`)[1]?.split('}')[0];
     assert.ok(rule?.includes(`./art/scenery/${scene}.webp${versionQuery}`), selector);
   }
+});
+
+test('ride flowers render above the rails but below the train', () => {
+  assert.match(styles, /\.scene::after\s*\{[^}]*ride-foreground\.svg[^}]*\}/);
+  assert.match(styles, /\.scene\.wash-mode::after\s*\{\s*display:\s*none;/);
+  assert.match(styles, /\.track\s*\{[^}]*z-index:\s*2;/);
+  assert.match(styles, /\.train-button\s*\{[^}]*z-index:\s*3;/);
 });
 
 test('animal houses arrive sooner without waiting on the far edge of the scene', () => {

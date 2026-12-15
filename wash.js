@@ -1,4 +1,4 @@
-import { boardPoint } from './jigsaw.js?v=1.2.25';
+import { boardPoint } from './jigsaw.js?v=1.2.26';
 
 const spots = [
   { name: 'Cab', x: 24, y: 39 },
