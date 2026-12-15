@@ -107,7 +107,7 @@ main { flex: 1; display: flex; flex-direction: column; }
   height: clamp(150px, 30vh, 220px);
   overflow: hidden;
   border-radius: 34px;
-  background: #a9d9b2 url('./art/scenery/home.webp?v=1.2.28') center 70% / cover no-repeat;
+  background: #a9d9b2 url('./art/scenery/home.webp?v=1.2.29') center 70% / cover no-repeat;
 }
 .welcome-train-button {
   position: absolute;
@@ -206,14 +206,14 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   min-height: 250px;
   overflow: hidden;
   border-radius: 30px;
-  background: #aadbbc url('./art/scenery/ride.webp?v=1.2.28') center / cover no-repeat;
+  background: #aadbbc url('./art/scenery/ride.webp?v=1.2.29') center / cover no-repeat;
   isolation: isolate;
 }
 .scene::after {
   position: absolute;
   z-index: 2;
   inset: 0;
-  background: url('./art/scenery/ride-foreground.svg?v=1.2.28') center / cover no-repeat;
+  background: url('./art/scenery/ride-foreground.svg?v=1.2.29') center / cover no-repeat;
   content: "";
   pointer-events: none;
 }
@@ -229,7 +229,7 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  background: url('./art/scenery/station.webp?v=1.2.28') center bottom / 100% 100% no-repeat;
+  background: url('./art/scenery/station.webp?v=1.2.29') center bottom / 100% 100% no-repeat;
 }
 .station-sign {
   position: absolute;
@@ -387,7 +387,7 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
 .scene.wash-mode {
   container-type: size;
   --wash-train-width: min(58%, 300px, 112cqh);
-  background: #a8dece url('./art/scenery/wash.webp?v=1.2.28') center / cover no-repeat;
+  background: #a8dece url('./art/scenery/wash.webp?v=1.2.29') center / cover no-repeat;
 }
 .wash-mode .station,
 .wash-mode .track { display: none; }
@@ -442,7 +442,7 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
 .wash-spot:is([data-surface="soapy"], [data-surface="scrubbed"], [data-surface="foam"])::after {
   width: 80%;
   aspect-ratio: 1;
-  background: url('./art/tools/bubbles.webp?v=1.2.28') center / contain no-repeat;
+  background: url('./art/tools/bubbles.webp?v=1.2.29') center / contain no-repeat;
   filter: drop-shadow(0 1px 1px #193e6b55);
 }
 .wash-spot[data-surface="soapy"]::after { width: 54%; transform: translate(25%, -26%); }
@@ -493,13 +493,13 @@ h1 { margin: 0; color: #2b6687; font-size: clamp(1.7rem, 7vw, 2.45rem); letter-s
 }
 .wash-work[data-tool="soap"] .wash-cursor {
   width: 38px;
-  background: url('./art/tools/bubbles.webp?v=1.2.28') center / contain no-repeat;
+  background: url('./art/tools/bubbles.webp?v=1.2.29') center / contain no-repeat;
 }
 .wash-work[data-tool="scrub"] .wash-cursor {
-  background: url('./art/tools/sponge.webp?v=1.2.28') center / contain no-repeat;
+  background: url('./art/tools/sponge.webp?v=1.2.29') center / contain no-repeat;
 }
 .wash-work[data-tool="rinse"] .wash-cursor {
-  background: url('./art/tools/rinse.webp?v=1.2.28') center / contain no-repeat;
+  background: url('./art/tools/rinse.webp?v=1.2.29') center / contain no-repeat;
 }
 :is(.wash-work[data-tool="dry"] .wash-cursor, .wash-cloth) {
   aspect-ratio: 4 / 3;
