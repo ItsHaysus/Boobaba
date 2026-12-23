@@ -1,8 +1,8 @@
-import { animals, createAlbum } from './album.js?v=1.3.5';
-import { createJigsaw } from './jigsaw-view.js?v=1.3.5';
-import { createSound } from './sound.js?v=1.3.5';
-import { drawInfiniteTrack } from './track.js?v=1.3.5';
-import { createTrainWash } from './wash.js?v=1.3.5';
+import { animals, createAlbum } from './album.js?v=1.3.6';
+import { createJigsaw } from './jigsaw-view.js?v=1.3.6';
+import { createSound } from './sound.js?v=1.3.6';
+import { drawInfiniteTrack } from './track.js?v=1.3.6';
+import { createTrainWash } from './wash.js?v=1.3.6';
 
 const assetVersion = new URL(import.meta.url).search;
 
