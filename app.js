@@ -1,8 +1,8 @@
-import { animals, createAlbum } from './album.js?v=1.3.2';
-import { createJigsaw } from './jigsaw-view.js?v=1.3.2';
-import { createSound } from './sound.js?v=1.3.2';
-import { drawInfiniteTrack } from './track.js?v=1.3.2';
-import { createTrainWash } from './wash.js?v=1.3.2';
+import { animals, createAlbum } from './album.js?v=1.3.3';
+import { createJigsaw } from './jigsaw-view.js?v=1.3.3';
+import { createSound } from './sound.js?v=1.3.3';
+import { drawInfiniteTrack } from './track.js?v=1.3.3';
+import { createTrainWash } from './wash.js?v=1.3.3';
 
 const assetVersion = new URL(import.meta.url).search;
 
@@ -65,6 +65,7 @@ function createAnimalPortrait(name) {
   const minHouseGap = 2000;
   const maxHouseGap = 4000;
   const audio = createSound();
+  const audioSession = navigator.audioSession;
   const album = createAlbum();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const portrait = window.matchMedia('(orientation: portrait)');
@@ -78,6 +79,7 @@ function createAnimalPortrait(name) {
     },
   });
   let appFocused = document.hasFocus();
+  let audioInterrupted = audioSession?.state === 'interrupted';
   let mode = 'go';
   let activity = 'idle';
   let soundsOn = true;
@@ -164,8 +166,12 @@ function createAnimalPortrait(name) {
     departingHouse = { element, startX: station.offsetLeft, startDistance: worldDistance };
   }
 
+  function appIsActive() {
+    return appFocused && !document.hidden && !audioInterrupted;
+  }
+
   function canScheduleWhistle() {
-    return mode === 'go' && activity !== 'greeting' && !gameScreen.hidden && soundsOn && appFocused && !document.hidden;
+    return mode === 'go' && activity !== 'greeting' && !gameScreen.hidden && soundsOn && appIsActive();
   }
 
   function cancelWhistleTimer() {
@@ -224,13 +230,13 @@ function createAnimalPortrait(name) {
   }
 
   function recoverEngine() {
-    if (activity === 'ride' && soundsOn && !reducedMotion.matches && appFocused && !document.hidden) {
+    if (activity === 'ride' && soundsOn && !reducedMotion.matches && appIsActive()) {
       audio.loopEngine();
     }
   }
 
   function resumeGame() {
-    if (!appFocused || document.hidden) return;
+    if (!appIsActive()) return;
     scene.classList.remove('motion-paused');
     scheduleWhistle();
     if (activity !== 'ride' && activity !== 'greeting') return;
@@ -247,7 +253,7 @@ function createAnimalPortrait(name) {
     window.cancelAnimationFrame(rideFrame);
     rideFrame = undefined;
     cancelWhistleTimer();
-    audio.stopAll();
+    audio.pause();
   }
 
   function advanceGame(now) {
@@ -313,7 +319,7 @@ function createAnimalPortrait(name) {
     }
     setActivity('ride');
     gameMessage.textContent = 'All aboard!';
-    if (soundsOn && appFocused && !document.hidden) audio.play('all-aboard', 'voice');
+    if (soundsOn && appIsActive()) audio.play('all-aboard', 'voice');
     resumeGame();
   }
 
@@ -470,13 +476,9 @@ function createAnimalPortrait(name) {
     }
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden || !document.hasFocus()) {
-      appFocused = false;
-      pauseGame();
-    } else {
-      appFocused = true;
-      resumeGame();
-    }
+    appFocused = !document.hidden;
+    if (appFocused) resumeGame();
+    else pauseGame();
   });
   window.addEventListener('blur', () => {
     appFocused = false;
@@ -487,20 +489,27 @@ function createAnimalPortrait(name) {
     pauseGame();
   });
   window.addEventListener('pageshow', () => {
-    appFocused = !document.hidden && document.hasFocus();
-    if (appFocused) resumeGame();
+    appFocused = !document.hidden;
+    resumeGame();
   });
   window.addEventListener('focus', () => {
     appFocused = true;
     resumeGame();
   });
-  document.addEventListener('click', recoverEngine, { capture: true });
-  navigator.audioSession?.addEventListener('statechange', () => {
-    if (navigator.audioSession.state === 'interrupted') pauseGame();
-    else {
-      appFocused = !document.hidden && document.hasFocus();
-      if (appFocused) resumeGame();
+  document.addEventListener('click', () => {
+    if (!appFocused && !document.hidden) {
+      appFocused = true;
+      resumeGame();
+    } else {
+      recoverEngine();
     }
+  }, { capture: true });
+  audioSession?.addEventListener('statechange', () => {
+    const interrupted = audioSession.state === 'interrupted';
+    if (interrupted === audioInterrupted) return;
+    audioInterrupted = interrupted;
+    if (interrupted) pauseGame();
+    else resumeGame();
   });
 
 })();

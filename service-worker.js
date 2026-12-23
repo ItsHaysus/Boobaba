@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'boobaba-';
-const VERSION = '1.3.2';
+const VERSION = '1.3.3';
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const ANIMALS = ['bear', 'rabbit', 'fox', 'panda', 'frog', 'cat'];
 const SHELL = [

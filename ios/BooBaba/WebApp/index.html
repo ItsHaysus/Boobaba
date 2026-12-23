@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f8f2e5" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#182c29" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Boo-baba! is a free train game for kids ages 3 and up. Ride a train, match animals, wash a locomotive, and solve train puzzles on iPhone or iPad.">
-  <meta name="pwa-version" content="1.3.2">
+  <meta name="pwa-version" content="1.3.3">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Boo-baba!">
@@ -25,7 +25,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=1.3.2">
+  <link rel="stylesheet" href="./styles.css?v=1.3.3">
   <script>
     (() => {
       const params = new URLSearchParams(window.location.search);
@@ -41,7 +41,7 @@
   <div class="website site-shell">
     <header class="site-header">
       <a class="brand" href="./" aria-label="Boo-baba! home">
-        <img class="brand-train" src="./train-transparent.png?v=1.3.2" width="40" height="36" alt="">
+        <img class="brand-train" src="./train-transparent.png?v=1.3.3" width="40" height="36" alt="">
         <span>Boo-baba!</span>
       </a>
       <nav class="site-nav" aria-label="Website">
@@ -60,7 +60,7 @@
           </div>
         </div>
         <div class="hero-scene" aria-hidden="true">
-          <img class="hero-train" src="./train-transparent.png?v=1.3.2" width="882" height="654" alt="" fetchpriority="high">
+          <img class="hero-train" src="./train-transparent.png?v=1.3.3" width="882" height="654" alt="" fetchpriority="high">
         </div>
       </section>
 
@@ -69,14 +69,14 @@
         <div class="preview-grid">
           <article class="game-preview preview-ride">
             <div class="preview-image" aria-hidden="true">
-              <img src="./art/animals/bear.webp?v=1.3.2" width="110" height="110" alt="" loading="lazy">
+              <img src="./art/animals/bear.webp?v=1.3.3" width="110" height="110" alt="" loading="lazy">
             </div>
             <h3>Ride and match</h3>
             <p>Drive the train, blow its whistle, and match the animals you meet along the track.</p>
           </article>
           <article class="game-preview preview-wash">
             <div class="preview-image" aria-hidden="true">
-              <img src="./art/tools/rinse.webp?v=1.3.2" width="110" height="110" alt="" loading="lazy">
+              <img src="./art/tools/rinse.webp?v=1.3.3" width="110" height="110" alt="" loading="lazy">
             </div>
             <h3>Wash the train</h3>
             <p>Soap, scrub, rinse, and dry the engine. Tap individual spots or swipe across the train.</p>
@@ -110,7 +110,7 @@
   <div class="app installed-only">
     <header class="topbar">
       <a class="brand" href="./" aria-label="Boo-baba! home">
-        <img class="brand-train" src="./train-transparent.png?v=1.3.2" alt="">
+        <img class="brand-train" src="./train-transparent.png?v=1.3.3" alt="">
         <span>Boo-baba!</span>
       </a>
       <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true" aria-label="Turn sounds off">
@@ -122,7 +122,7 @@
       <section id="home-screen" class="screen home-screen" aria-labelledby="welcome-title">
         <div class="welcome-art">
           <button class="welcome-train-button" id="welcome-train" type="button" aria-label="Play the train whistle">
-            <img class="welcome-train" src="./train-transparent.png?v=1.3.2" alt="" draggable="false">
+            <img class="welcome-train" src="./train-transparent.png?v=1.3.3" alt="" draggable="false">
             <span class="whistle-steam" aria-hidden="true"></span>
           </button>
         </div>
@@ -130,17 +130,17 @@
           <h1 id="welcome-title">All aboard!</h1>
           <div class="mode-picker" role="group" aria-label="Choose a train game">
             <button class="mode-card go-card" type="button" data-mode="go">
-              <span class="mode-art" aria-hidden="true"><img src="./train-transparent.png?v=1.3.2" alt=""></span>
+              <span class="mode-art" aria-hidden="true"><img src="./train-transparent.png?v=1.3.3" alt=""></span>
               <span class="mode-name">Ride</span>
               <span class="mode-hint">Match animals</span>
             </button>
             <button class="mode-card wash-card" type="button" data-mode="wash">
-              <span class="mode-art" aria-hidden="true"><img src="./art/tools/rinse.webp?v=1.3.2" alt=""></span>
+              <span class="mode-art" aria-hidden="true"><img src="./art/tools/rinse.webp?v=1.3.3" alt=""></span>
               <span class="mode-name">Wash</span>
               <span class="mode-hint">Clean the train</span>
             </button>
             <button class="mode-card jigsaw-card" type="button" data-mode="jigsaw">
-              <span class="mode-art" aria-hidden="true"><img src="./art/tools/jigsaw.webp?v=1.3.2" alt=""></span>
+              <span class="mode-art" aria-hidden="true"><img src="./art/tools/jigsaw.webp?v=1.3.3" alt=""></span>
               <span class="mode-name">Jigsaw</span>
               <span class="mode-hint">Build a picture</span>
             </button>
@@ -168,16 +168,16 @@
         <div class="scene motion-paused" id="scene">
           <div class="station" id="station" aria-live="polite">
             <span class="station-sign" id="station-sign">HELLO!</span>
-            <img class="station-animal animal-portrait" id="station-animal" src="./art/animals/bear.webp?v=1.3.2" alt="" draggable="false">
+            <img class="station-animal animal-portrait" id="station-animal" src="./art/animals/bear.webp?v=1.3.3" alt="" draggable="false">
             <span class="station-greeting" id="station-greeting" hidden></span>
           </div>
           <canvas class="track" id="track" aria-hidden="true"></canvas>
           <button class="train-button" id="train-button" type="button" aria-label="Start the train">
-            <img class="train-still" src="./train-transparent.png?v=1.3.2" alt="" draggable="false">
+            <img class="train-still" src="./train-transparent.png?v=1.3.3" alt="" draggable="false">
             <svg class="train-motion" viewBox="0 0 882 654" aria-hidden="true">
-              <image class="train-wheel" href="./art/train/wheel.webp?v=1.3.2" x="127" y="473" width="172" height="172"/>
-              <image class="train-wheel" href="./art/train/wheel.webp?v=1.3.2" x="345" y="473" width="172" height="172"/>
-              <image class="train-wheel" href="./art/train/wheel.webp?v=1.3.2" x="565" y="473" width="172" height="172"/>
+              <image class="train-wheel" href="./art/train/wheel.webp?v=1.3.3" x="127" y="473" width="172" height="172"/>
+              <image class="train-wheel" href="./art/train/wheel.webp?v=1.3.3" x="345" y="473" width="172" height="172"/>
+              <image class="train-wheel" href="./art/train/wheel.webp?v=1.3.3" x="565" y="473" width="172" height="172"/>
               <g class="train-coupling">
                 <rect x="194" y="544" width="476" height="29" rx="14.5" fill="#f6ebcb" stroke="#c8ae82" stroke-width="3"/>
                 <path d="M213 552h438" stroke="#fff6e2" stroke-width="3" stroke-linecap="round"/>
@@ -185,7 +185,7 @@
                 <circle cx="431" cy="558.5" r="4" fill="#9b8057"/>
                 <circle cx="651" cy="558.5" r="4" fill="#9b8057"/>
               </g>
-              <image class="train-body" href="./art/train/body.webp?v=1.3.2" width="882" height="654"/>
+              <image class="train-body" href="./art/train/body.webp?v=1.3.3" width="882" height="654"/>
             </svg>
             <span class="train-steam" aria-hidden="true"></span>
             <span class="whistle-steam" aria-hidden="true"></span>
@@ -218,13 +218,13 @@
           </div>
           <div class="wash-picker" role="group" aria-label="Wash tools">
             <button class="wash-tool" type="button" data-wash-tool="soap" aria-pressed="true">
-              <img src="./art/tools/bubbles.webp?v=1.3.2" alt=""><span>Soap</span>
+              <img src="./art/tools/bubbles.webp?v=1.3.3" alt=""><span>Soap</span>
             </button>
             <button class="wash-tool" type="button" data-wash-tool="scrub" aria-pressed="false" disabled>
-              <img src="./art/tools/sponge.webp?v=1.3.2" alt=""><span>Scrub</span>
+              <img src="./art/tools/sponge.webp?v=1.3.3" alt=""><span>Scrub</span>
             </button>
             <button class="wash-tool" type="button" data-wash-tool="rinse" aria-pressed="false" disabled>
-              <img src="./art/tools/rinse.webp?v=1.3.2" alt=""><span>Rinse</span>
+              <img src="./art/tools/rinse.webp?v=1.3.3" alt=""><span>Rinse</span>
             </button>
             <button class="wash-tool" type="button" data-wash-tool="dry" aria-pressed="false" disabled>
               <span class="wash-cloth" aria-hidden="true"></span><span>Dry</span>
@@ -242,9 +242,9 @@
           <fieldset class="jigsaw-scenes">
             <legend>Choose a scene</legend>
             <div class="jigsaw-options">
-              <label><input type="radio" name="scene" value="steam" checked><img crossorigin="anonymous" src="./art/jigsaws/steam.webp?v=1.3.2" alt="">Steam locomotive</label>
-              <label><input type="radio" name="scene" value="passenger"><img crossorigin="anonymous" src="./art/jigsaws/passenger.webp?v=1.3.2" alt="">Passenger train</label>
-              <label><input type="radio" name="scene" value="freight"><img crossorigin="anonymous" src="./art/jigsaws/freight.webp?v=1.3.2" alt="">Freight train</label>
+              <label><input type="radio" name="scene" value="steam" checked><img crossorigin="anonymous" src="./art/jigsaws/steam.webp?v=1.3.3" alt="">Steam locomotive</label>
+              <label><input type="radio" name="scene" value="passenger"><img crossorigin="anonymous" src="./art/jigsaws/passenger.webp?v=1.3.3" alt="">Passenger train</label>
+              <label><input type="radio" name="scene" value="freight"><img crossorigin="anonymous" src="./art/jigsaws/freight.webp?v=1.3.3" alt="">Freight train</label>
             </div>
           </fieldset>
           <div class="jigsaw-selection-actions">
@@ -292,7 +292,7 @@
       <span id="version-watermark" class="version-watermark" aria-label="App version"></span>
     </footer>
   </div>
-  <script type="module" src="./app.js?v=1.3.2"></script>
+  <script type="module" src="./app.js?v=1.3.3"></script>
   <script>
     (() => {
       const version = document.querySelector('meta[name="pwa-version"]').content;

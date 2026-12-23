@@ -12,27 +12,31 @@ export function createSound() {
   const AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext;
   if (!AudioContext) return createMediaSound();
 
-  const context = new AudioContext({ latencyHint: 'interactive' });
+  const contextOptions = { latencyHint: 'interactive' };
+  let context = new AudioContext(contextOptions);
   const buffers = new Map();
   const players = new Map();
 
-  function loadBuffer(name) {
+  function loadBuffer(name, decoder) {
     if (!buffers.has(name)) {
       const buffer = fetch(`./audio/${name}.mp3${assetVersion}`)
         .then(response => {
           if (!response.ok) throw new Error(`Audio request failed: ${response.status}`);
           return response.arrayBuffer();
         })
-        .then(data => context.decodeAudioData(data));
+        .then(data => decoder.decodeAudioData(data))
+        .catch(error => {
+          buffers.delete(name);
+          throw error;
+        });
       buffers.set(name, buffer);
     }
     return buffers.get(name);
   }
 
   for (const clip of clips) {
-    loadBuffer(clip).catch(error => {
+    loadBuffer(clip, context).catch(error => {
       console.error(`Unable to preload audio clip "${clip}".`, error);
-      buffers.delete(clip);
     });
   }
 
@@ -50,8 +54,8 @@ export function createSound() {
     resolve?.();
   }
 
-  function resumeContext() {
-    return context.state === 'running' ? Promise.resolve() : context.resume();
+  function resumeContext(playbackContext) {
+    return playbackContext.state === 'running' ? Promise.resolve() : playbackContext.resume();
   }
 
   function stop(channel) {
@@ -68,20 +72,31 @@ export function createSound() {
     for (const channel of players.keys()) stop(channel);
   }
 
+  function pause() {
+    stopAll();
+    // WebKit can report a running context after an interruption even when it is silent.
+    const interruptedContext = context;
+    context = undefined;
+    if (interruptedContext && interruptedContext.state !== 'closed') {
+      interruptedContext.close().catch(error => console.error('Unable to close audio context.', error));
+    }
+  }
+
   function play(name, channel) {
     requestPlaybackAudioSession();
+    if (context?.state === 'closed') pause();
+    const playbackContext = context ??= new AudioContext(contextOptions);
     const player = getPlayer(channel);
     stop(channel);
     const token = player.token;
-    player.resolve = undefined;
     return new Promise(resolve => {
       player.resolve = resolve;
-      Promise.all([resumeContext(), loadBuffer(name)]).then(([, buffer]) => {
+      Promise.all([resumeContext(playbackContext), loadBuffer(name, playbackContext)]).then(([, buffer]) => {
         if (player.token !== token || !player.resolve) return;
-        const source = context.createBufferSource();
+        const source = playbackContext.createBufferSource();
         source.buffer = buffer;
         source.loop = player.loop;
-        source.connect(context.destination);
+        source.connect(playbackContext.destination);
         player.source = source;
         source.onended = () => {
           if (player.source !== source || player.token !== token) return;
@@ -100,14 +115,15 @@ export function createSound() {
 
   function loopEngine() {
     const player = players.get('engine');
-    if (player?.resolve) {
-      resumeContext().catch(error => console.error('Unable to resume audio playback.', error));
+    if (player?.source && context.state !== 'closed') {
+      resumeContext(context).catch(error => console.error('Unable to resume audio playback.', error));
     } else {
+      // A foreground event may have requested playback before a tap could unlock it.
       play('train', 'engine');
     }
   }
 
-  return { play, loopEngine, stop, stopAll };
+  return { play, loopEngine, stop, stopAll, pause };
 }
 
 function createMediaSound() {
@@ -185,5 +201,5 @@ function createMediaSound() {
     else play('train', 'engine');
   }
 
-  return { play, loopEngine, stop, stopAll };
+  return { play, loopEngine, stop, stopAll, pause: stopAll };
 }
