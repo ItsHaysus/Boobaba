@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'boobaba-';
-const VERSION = '1.3.3';
+const VERSION = '1.3.4';
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const ANIMALS = ['bear', 'rabbit', 'fox', 'panda', 'frog', 'cat'];
 const SHELL = [
@@ -7,8 +7,7 @@ const SHELL = [
   './index.html',
   './?play=1',
   './privacy.html',
-  './grown-ups.html',
-  ...['grown-ups.js', 'styles.css', 'app.js', 'album.js', 'track.js', 'sound.js', 'jigsaw.js', 'jigsaw-view.js', 'wash.js']
+  ...['styles.css', 'app.js', 'album.js', 'track.js', 'sound.js', 'jigsaw.js', 'jigsaw-view.js', 'wash.js']
     .map(file => `./${file}?v=${VERSION}`),
   './manifest.webmanifest',
   './icon.svg',

@@ -40,7 +40,7 @@ Service workers require HTTPS or localhost. On iPhone or iPad, open the hosted s
 
 After the first successful online load, the service worker caches the app shell for offline use. It checks for updates on launch and when the app returns to the foreground. An update activates immediately and reloads the page if it is running an older release. The small version watermark in the footer confirms which release is running. The offline cache also handles temporary server errors.
 
-The app version is `1.3.3`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. The app requests playback audio-session mode where supported, which can let audio play while the device's silent switch is on; device or browser policies may still override this. When publishing a change, increment the version in `package.json`, the `pwa-version` meta tag in `index.html`, and `VERSION` in `service-worker.js`. Update the `?v=` values for local assets and module imports. Add new modules and any assets needed offline to the service-worker shell, then run `npm test` to verify their cache entries and release versions.
+The app version is `1.3.4`. Audio clips are preloaded and decoded for Web Audio playback to keep mobile taps responsive. The app requests playback audio-session mode where supported, which can let audio play while the device's silent switch is on; device or browser policies may still override this. When publishing a change, increment the version in `package.json`, the `pwa-version` meta tag in `index.html`, and `VERSION` in `service-worker.js`. Update the `?v=` values for local assets and module imports. Add new modules and any assets needed offline to the service-worker shell, then run `npm test` to verify their cache entries and release versions.
 
 The service worker stays at a stable URL. Versioned assets and caches keep each release’s offline files together.
 
@@ -58,9 +58,9 @@ To enable it, open the repository's **Settings → Pages** and select **GitHub A
 
 If the public URL changes, update the canonical URL and social preview URLs in the page and the URL in `sitemap.xml` together.
 
-### Grown-ups and privacy
+### Ko-fi and privacy
 
-The web-only grown-ups page keeps the Ko-fi link behind a locally evaluated math question. The answer is discarded. Tips are optional and unlock no game content. The [public privacy notice](https://itshaysus.github.io/Boobaba/privacy.html) covers device storage, GitHub Pages hosting, and Ko-fi. The project’s GitHub issue tracker is the public contact for grown-ups.
+The website and installed PWA link directly to Ko-fi for optional tips. All game content is free. The [public privacy notice](https://itshaysus.github.io/Boobaba/privacy.html) covers device storage, GitHub Pages hosting, and Ko-fi. The project’s GitHub issue tracker is the public contact for privacy questions.
 
 ## Build the native iOS app
 
@@ -68,7 +68,7 @@ The `ios/BooBaba.xcodeproj` project packages the game files in the app bundle an
 
 The `ios/BooBaba/WebApp` folder is the app's bundled copy of the web game. Copy updated pages, styles, JavaScript modules, the train image, and the `art/` and `audio/` assets into that folder. The native install icon lives in `ios/BooBaba/Assets.xcassets/AppIcon.appiconset`.
 
-For a Kids Category submission, enter the public privacy notice URL in App Store Connect and review the age-rating and App Privacy answers for the submitted build. The native app has a local privacy notice. The native bundle excludes the web-only grown-ups page and tipping flow. See [Apple’s Kids Category guidance](https://developer.apple.com/kids/).
+For a Kids Category submission, enter the public privacy notice URL in App Store Connect and review the age-rating and App Privacy answers for the submitted build. The native app has a local privacy notice. The Ko-fi link is web-only. See [Apple’s Kids Category guidance](https://developer.apple.com/kids/).
 
 ## License
 
