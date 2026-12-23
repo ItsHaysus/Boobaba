@@ -32,7 +32,8 @@ body {
 button, input { font: inherit; }
 :is(button, a, input):focus-visible { outline: 3px solid #da8433; outline-offset: 3px; }
 [hidden] { display: none !important; }
-.visually-hidden {
+.visually-hidden,
+.jigsaw-screen:has(.jigsaw-play:not([hidden])) #jigsaw-title {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -98,7 +99,7 @@ button, input { font: inherit; }
   overflow: hidden;
   border: 1px solid #294b3826;
   border-radius: 26px;
-  background: #a9d9b2 url('./art/scenery/home.webp?v=1.3.4') center 70% / cover no-repeat;
+  background: #a9d9b2 url('./art/scenery/home.webp?v=1.3.5') center 70% / cover no-repeat;
 }
 .welcome-train-button {
   position: absolute;
@@ -207,14 +208,14 @@ h1 { font-size: 2rem; }
   min-height: 250px;
   overflow: hidden;
   border-radius: 30px;
-  background: #aadbbc url('./art/scenery/ride.webp?v=1.3.4') center / cover no-repeat;
+  background: #aadbbc url('./art/scenery/ride.webp?v=1.3.5') center / cover no-repeat;
   isolation: isolate;
 }
 .scene::after {
   position: absolute;
   z-index: 2;
   inset: 0;
-  background: url('./art/scenery/ride-foreground.svg?v=1.3.4') center / cover no-repeat;
+  background: url('./art/scenery/ride-foreground.svg?v=1.3.5') center / cover no-repeat;
   content: "";
   pointer-events: none;
 }
@@ -230,7 +231,7 @@ h1 { font-size: 2rem; }
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  background: url('./art/scenery/station.webp?v=1.3.4') center bottom / 100% 100% no-repeat;
+  background: url('./art/scenery/station.webp?v=1.3.5') center bottom / 100% 100% no-repeat;
 }
 .station-sign {
   position: absolute;
@@ -387,14 +388,14 @@ h1 { font-size: 2rem; }
 }
 .scene.wash-mode {
   container-type: size;
-  --wash-train-width: min(58%, 300px, 112cqh);
-  background: #a8dece url('./art/scenery/wash.webp?v=1.3.4') center / cover no-repeat;
+  --wash-train-width: min(64%, 490px, 104cqh);
+  background: #a8dece url('./art/scenery/wash.webp?v=1.3.5') center / cover no-repeat;
 }
 .wash-mode .station,
 .wash-mode .track { display: none; }
 .wash-mode .train-button,
 .wash-mode .wash-work {
-  top: 75%;
+  top: 84%;
   left: 50%;
   width: var(--wash-train-width);
   aspect-ratio: 441 / 327;
@@ -443,7 +444,7 @@ h1 { font-size: 2rem; }
 .wash-spot:is([data-surface="soapy"], [data-surface="scrubbed"], [data-surface="foam"])::after {
   width: 80%;
   aspect-ratio: 1;
-  background: url('./art/tools/bubbles.webp?v=1.3.4') center / contain no-repeat;
+  background: url('./art/tools/bubbles.webp?v=1.3.5') center / contain no-repeat;
   filter: drop-shadow(0 1px 1px #193e6b55);
 }
 .wash-spot[data-surface="soapy"]::after { width: 54%; transform: translate(25%, -26%); }
@@ -494,13 +495,13 @@ h1 { font-size: 2rem; }
 }
 .wash-work[data-tool="soap"] .wash-cursor {
   width: 38px;
-  background: url('./art/tools/bubbles.webp?v=1.3.4') center / contain no-repeat;
+  background: url('./art/tools/bubbles.webp?v=1.3.5') center / contain no-repeat;
 }
 .wash-work[data-tool="scrub"] .wash-cursor {
-  background: url('./art/tools/sponge.webp?v=1.3.4') center / contain no-repeat;
+  background: url('./art/tools/sponge.webp?v=1.3.5') center / contain no-repeat;
 }
 .wash-work[data-tool="rinse"] .wash-cursor {
-  background: url('./art/tools/rinse.webp?v=1.3.4') center / contain no-repeat;
+  background: url('./art/tools/rinse.webp?v=1.3.5') center / contain no-repeat;
 }
 :is(.wash-work[data-tool="dry"] .wash-cursor, .wash-cloth) {
   aspect-ratio: 4 / 3;
@@ -685,8 +686,11 @@ h1 { font-size: 2rem; }
 }
 
 .installed .app {
-  width: 640px;
-  height: 360px;
+  --play-inset: 12px;
+  --jigsaw-sidebar-width: clamp(152px, 24%, 260px);
+  position: relative;
+  width: var(--app-width, 640px);
+  height: var(--app-height, 360px);
   min-height: 0;
   margin: 0;
   padding: 0;
@@ -697,6 +701,29 @@ h1 { font-size: 2rem; }
 .installed .play-main { min-height: 0; padding: 7px 0; }
 .installed .topbar { flex: 0 0 52px; }
 .installed .sound-toggle { width: 52px; height: 52px; }
+
+.installed .app:has(#game-screen:not([hidden]), #jigsaw-screen:not([hidden]) #jigsaw-play:not([hidden])) {
+  width: var(--game-width, 640px);
+  height: var(--game-height, 360px);
+}
+.installed .app:has(#game-screen:not([hidden]), #jigsaw-screen:not([hidden]) #jigsaw-play:not([hidden])) :is(.topbar .brand, .play-footer) {
+  display: none;
+}
+.installed .app:has(#game-screen:not([hidden]), #jigsaw-screen:not([hidden]) #jigsaw-play:not([hidden])) .topbar {
+  position: absolute;
+  z-index: 6;
+  top: var(--play-inset);
+  right: var(--play-inset);
+}
+.installed .app:has(#game-screen:not([hidden]), #jigsaw-screen:not([hidden]) #jigsaw-play:not([hidden])) .play-main {
+  padding: 0;
+}
+.installed .app:has(#jigsaw-play[data-difficulty="48"]) {
+  --jigsaw-sidebar-width: clamp(212px, 30%, 340px);
+}
+.installed .app:has(#jigsaw-screen:not([hidden]) #jigsaw-play:not([hidden])) .topbar {
+  right: calc(var(--jigsaw-sidebar-width) + var(--play-inset));
+}
 
 .installed .home-screen,
 .installed .game-screen {
@@ -714,23 +741,29 @@ h1 { font-size: 2rem; }
 }
 
 .installed .game-screen {
-  gap: 6px;
+  gap: 4px;
   grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
 }
-.installed .game-heading { margin: 0; }
+.installed .game-heading { top: var(--play-inset); left: var(--play-inset); }
 .installed .back-button { flex-basis: 52px; width: 52px; height: 52px; }
-.installed .scene { height: auto; min-height: 0; }
-.installed .station { bottom: 76px; height: min(121px, calc(100% - 104px)); }
+.installed .scene { height: auto; min-height: 0; border-radius: 22px; container-type: size; }
+.installed .scene:not(.wash-mode) .train-button { width: clamp(140px, min(28cqw, 72cqh), 320px); }
+.installed .station {
+  bottom: 76px;
+  width: clamp(104px, min(17cqw, 52cqh), 175px);
+  height: auto;
+  aspect-ratio: 330 / 289;
+}
 .installed .game-controls {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  min-height: 62px;
   gap: 8px;
-  padding: 0 4px;
+  padding: 0 var(--play-inset) 6px;
+  text-align: left;
 }
-.installed .game-message { flex: 1 1 130px; min-width: 100px; min-height: 0; margin: 0; }
+.installed .game-message { min-height: 0; margin: 0; }
 .installed .big-button,
 .installed .small-play-button {
   min-width: 0;
@@ -738,14 +771,25 @@ h1 { font-size: 2rem; }
   margin: 0;
   padding: 4px 10px;
 }
-.installed #go-controls .whistle-button { flex: 2 1 170px; }
-.installed #go-controls #go-button { flex: 0 1 110px; }
-.installed #go-controls .animal-picker { flex: 1 1 180px; }
-.installed .wash-status { flex: 0 1 172px; }
-.installed #wash-controls .wash-picker { flex: 1 1 240px; }
+.installed #go-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(200px, 1fr);
+}
+.installed #go-controls .ride-actions { grid-column: 3; justify-self: end; display: flex; gap: 8px; }
+.installed #go-controls .whistle-button {
+  min-width: 108px;
+  border-radius: 16px;
+  color: #4e381d;
+  background: #ffda84;
+  font-size: 1rem;
+}
+.installed #go-controls #go-button { min-width: 84px; color: var(--button-text); background: var(--button); }
+.installed .wash-status { flex: 1 1 auto; min-width: 0; }
+.installed #wash-controls .wash-picker { width: min(56%, 398px); }
 .installed .animal-picker { display: flex; justify-content: center; gap: 8px; margin: 0; }
-.installed .piece-button { min-width: 0; min-height: 64px; flex: 1; padding: 4px; }
-.installed .wash-tool { min-height: 66px; padding: 6px 2px; border-radius: 13px; font-size: .68rem; }
+.installed .piece-button { min-width: 54px; min-height: 54px; padding: 4px; border-radius: 15px; }
+.installed .wash-tool { min-height: 56px; padding: 4px 2px; border-radius: 13px; font-size: .73rem; }
+.installed .wash-tool img { width: 30px; height: 27px; }
 .installed .postcard { min-height: 88px; }
 .installed .jigsaw-selection label { min-height: 52px; }
 .game-controls button:disabled { opacity: .48; cursor: default; }
@@ -769,7 +813,7 @@ h1 { font-size: 2rem; }
   container-type: size;
 }
 
-.jigsaw-heading, .jigsaw-controls, .jigsaw-selection-actions {
+.jigsaw-heading, .jigsaw-selection-actions {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -825,23 +869,42 @@ h1 { font-size: 2rem; }
 
 .jigsaw-play {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 8px;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--jigsaw-sidebar-width);
   min-height: 0;
 }
-.jigsaw-controls p { flex: 1; margin: 0; font-weight: bold; }
-.jigsaw-controls [aria-pressed="true"] { background: #b9e0f4; color: #264f68; }
-
-.jigsaw-workspace {
+.jigsaw-screen:has(.jigsaw-play:not([hidden])) { grid-template-rows: minmax(0, 1fr); }
+.jigsaw-screen:has(.jigsaw-play:not([hidden])) .jigsaw-heading {
+  position: absolute;
+  z-index: 5;
+  top: var(--play-inset);
+  left: var(--play-inset);
+}
+.jigsaw-board-area {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  align-items: center;
-  justify-items: center;
-  gap: 16px;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: calc(52px + 2 * var(--play-inset)) var(--play-inset) var(--play-inset);
   container-type: size;
 }
-
-.jigsaw-board, .jigsaw-tray {
+.jigsaw-sidebar {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  padding: var(--play-inset) 8px;
+  border-inline-start: 1px solid var(--line);
+}
+.jigsaw-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 6px;
+  text-align: center;
+}
+.jigsaw-controls p { grid-column: 1 / -1; margin: 0; font-weight: bold; }
+.installed .jigsaw-controls .small-play-button { min-height: 44px; padding-inline: 4px; border-radius: 12px; }
+.jigsaw-controls [aria-pressed="true"] { background: #b9e0f4; color: #264f68; }
+.jigsaw-board {
   position: relative;
   width: min(100%, 160cqh);
   aspect-ratio: 8 / 5;
@@ -858,7 +921,7 @@ h1 { font-size: 2rem; }
 #jigsaw-reference { opacity: .45; pointer-events: none; }
 .jigsaw-guided #jigsaw-reference { opacity: .65; }
 #jigsaw-reference.finished { opacity: 1; border-radius: inherit; animation: puzzle-reveal .38s ease-out; }
-.jigsaw-grid, .jigsaw-tray {
+.jigsaw-grid {
   display: grid;
   grid-template: repeat(var(--jigsaw-rows), minmax(0, 1fr)) / repeat(var(--jigsaw-columns), minmax(0, 1fr));
 }
@@ -883,9 +946,24 @@ h1 { font-size: 2rem; }
   from { opacity: .75; }
 }
 #jigsaw-ghost { z-index: 3; filter: drop-shadow(0 2px 3px #28415c88); }
-.jigsaw-tray { background: #c5dfe9; }
+.jigsaw-tray {
+  display: grid;
+  grid-template: repeat(var(--tray-rows), minmax(0, 1fr)) / repeat(var(--tray-columns), minmax(0, 1fr));
+  align-self: center;
+  width: min(100%, calc(var(--tray-columns) * 100px));
+  height: min(100%, calc(var(--tray-rows) * 78px));
+  min-height: 0;
+  margin-inline: auto;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.jigsaw-play[data-difficulty="48"] .jigsaw-tray { gap: 2px; }
 .jigsaw-tray button {
   position: relative;
+  min-width: 0;
+  min-height: 0;
   padding: 0;
   border: 0;
   border-radius: 4px;
@@ -894,10 +972,10 @@ h1 { font-size: 2rem; }
   touch-action: none;
   -webkit-touch-callout: none;
 }
-.jigsaw-tray button img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.jigsaw-tray button img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .jigsaw-tray button[aria-pressed="true"] { background: #fcedb4; box-shadow: inset 0 0 0 2px #b97b2a; }
 .jigsaw-tray button.dragging img { opacity: .24; }
-.jigsaw-complete { display: grid; gap: 10px; }
+.jigsaw-complete { display: grid; align-self: center; gap: 10px; }
 
 .album-button { justify-self: start; }
 .album-screen { max-width: 760px; margin-inline: auto; }
@@ -991,7 +1069,7 @@ h1 { font-size: 2rem; }
   overflow: hidden;
   border: 1px solid #294b383d;
   border-radius: clamp(20px, 3.2vw, 40px);
-  background: #a9d9b2 url('./art/scenery/home.webp?v=1.3.4') center 69% / cover;
+  background: #a9d9b2 url('./art/scenery/home.webp?v=1.3.5') center 69% / cover;
 }
 .hero-train {
   position: absolute;
@@ -1007,10 +1085,10 @@ h1 { font-size: 2rem; }
 .game-preview { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
 .preview-image { display: grid; aspect-ratio: 2 / 1; place-items: center; background-position: center; background-size: cover; }
 .preview-image img { display: block; width: min(37%, 110px); height: auto; object-fit: contain; filter: drop-shadow(0 5px 5px #243a3442); }
-.preview-ride .preview-image { background-color: #cfe9bd; background-image: url('./art/scenery/ride.webp?v=1.3.4'); }
+.preview-ride .preview-image { background-color: #cfe9bd; background-image: url('./art/scenery/ride.webp?v=1.3.5'); }
 .preview-ride .preview-image img { border-radius: 50%; }
-.preview-wash .preview-image { background-color: #d7eafa; background-image: url('./art/scenery/wash.webp?v=1.3.4'); }
-.preview-jigsaw .preview-image { background-color: #dfd9f1; background-image: url('./art/jigsaws/steam.webp?v=1.3.4'); }
+.preview-wash .preview-image { background-color: #d7eafa; background-image: url('./art/scenery/wash.webp?v=1.3.5'); }
+.preview-jigsaw .preview-image { background-color: #dfd9f1; background-image: url('./art/jigsaws/steam.webp?v=1.3.5'); }
 .game-preview h3 { margin: 16px 16px 6px; font-size: 1.25rem; }
 .game-preview p { margin: 0 16px 19px; color: var(--muted); line-height: 1.5; }
 .site-install {

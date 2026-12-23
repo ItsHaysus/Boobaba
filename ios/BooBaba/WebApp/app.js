@@ -1,8 +1,8 @@
-import { animals, createAlbum } from './album.js?v=1.3.4';
-import { createJigsaw } from './jigsaw-view.js?v=1.3.4';
-import { createSound } from './sound.js?v=1.3.4';
-import { drawInfiniteTrack } from './track.js?v=1.3.4';
-import { createTrainWash } from './wash.js?v=1.3.4';
+import { animals, createAlbum } from './album.js?v=1.3.5';
+import { createJigsaw } from './jigsaw-view.js?v=1.3.5';
+import { createSound } from './sound.js?v=1.3.5';
+import { drawInfiniteTrack } from './track.js?v=1.3.5';
+import { createTrainWash } from './wash.js?v=1.3.5';
 
 const assetVersion = new URL(import.meta.url).search;
 
@@ -38,9 +38,13 @@ function createAnimalPortrait(name) {
   const minimumWidth = 640;
   const minimumHeight = 360;
   new ResizeObserver(([{ contentRect: { width, height } }]) => {
-    app.style.width = `${Math.max(minimumWidth, Math.min(width, 1200))}px`;
-    app.style.height = `${Math.max(minimumHeight, Math.min(height, 720))}px`;
-    app.style.setProperty('--app-scale', Math.min(1, width / minimumWidth, height / minimumHeight));
+    if (!width || !height) return;
+    const scale = Math.min(1, width / minimumWidth, height / minimumHeight);
+    app.style.setProperty('--app-width', `${Math.max(minimumWidth, Math.min(width, 1200))}px`);
+    app.style.setProperty('--app-height', `${Math.max(minimumHeight, Math.min(height, 720))}px`);
+    app.style.setProperty('--app-scale', scale);
+    app.style.setProperty('--game-width', `${width / scale}px`);
+    app.style.setProperty('--game-height', `${height / scale}px`);
   }).observe(document.body);
 
   const homeScreen = document.querySelector('#home-screen');
@@ -151,8 +155,6 @@ function createAnimalPortrait(name) {
   function prepareNextHouse() {
     const width = scene.clientWidth;
     if (!width) return;
-    stationStopOffset = train.offsetWidth / 2 + 8;
-    const stopX = width * 0.22 + stationStopOffset;
     stationDistance = worldDistance + width * 0.4 + randomBetween(minHouseGap, maxHouseGap) * goSpeed();
     stationFriend = animals[Math.floor(Math.random() * animals.length)];
     stationAnimal.src = animalPortrait(stationFriend.name);
@@ -220,6 +222,7 @@ function createAnimalPortrait(name) {
     }
     positionTrain();
     if (mode === 'go') {
+      stationStopOffset = train.offsetWidth / 2 + 8;
       if (stationDistance === undefined) prepareNextHouse();
       else positionStation();
     } else {

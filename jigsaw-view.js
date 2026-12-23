@@ -1,4 +1,4 @@
-import { boardPoint, createPuzzle, difficulties, isComplete, pieceEdges, placePiece, puzzleSlot, sceneNames } from './jigsaw.js?v=1.3.4';
+import { boardPoint, createPuzzle, difficulties, isComplete, pieceEdges, placePiece, puzzleSlot, sceneNames } from './jigsaw.js?v=1.3.5';
 
 const artWidth = 960;
 const artHeight = 600;
@@ -186,11 +186,14 @@ export function createJigsaw(screen, { onHome, onComplete, sideways }) {
     reference.src = art.src;
     reference.alt = sceneNames[currentScene];
     reference.classList.remove('finished');
-    const { showGuide } = difficulties[count];
+    const { showGuide, trayColumns } = difficulties[count];
     play.classList.toggle('jigsaw-guided', showGuide);
+    play.dataset.difficulty = count;
     setReference(showGuide);
     play.style.setProperty('--jigsaw-columns', columns);
     play.style.setProperty('--jigsaw-rows', rows);
+    play.style.setProperty('--tray-columns', trayColumns);
+    play.style.setProperty('--tray-rows', Math.ceil(count / trayColumns));
     pieceImages = Array.from({ length: count }, (_, piece) => cropPiece(art, puzzle, piece));
     placed.replaceChildren();
 
@@ -217,7 +220,7 @@ export function createJigsaw(screen, { onHome, onComplete, sideways }) {
       const button = document.createElement('button');
       button.type = 'button';
       button.value = piece;
-      button.style.gridArea = `${Math.floor(index / columns) + 1} / ${index % columns + 1}`;
+      button.style.gridArea = `${Math.floor(index / trayColumns) + 1} / ${index % trayColumns + 1}`;
       button.setAttribute('aria-label', `Puzzle piece ${index + 1}`);
       button.setAttribute('aria-pressed', 'false');
       button.append(pieceImage(piece));
