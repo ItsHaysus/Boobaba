@@ -7,7 +7,7 @@ import { sceneNames } from '../jigsaw.js';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
-const [html, app, worker, styles, manifestText, packageText, sound, nativeWebView, nativeHTML, nativeStyles, nativeApp, nativeProject, nativeLauncher, privacyPage, grownUpsPage, nativePrivacy] = await Promise.all([
+const [html, app, worker, styles, manifestText, packageText, sound, nativeWebView, nativeHTML, nativeStyles, nativeApp, nativeProject, nativeLauncher, privacyPage, nativePrivacy] = await Promise.all([
   read('index.html'),
   read('app.js'),
   read('service-worker.js'),
@@ -22,7 +22,6 @@ const [html, app, worker, styles, manifestText, packageText, sound, nativeWebVie
   read('ios/BooBaba.xcodeproj/project.pbxproj'),
   read('ios/BooBaba/BooBabaApp.swift'),
   read('privacy.html'),
-  read('grown-ups.html'),
   read('ios/BooBaba/WebApp/privacy.html'),
 ]);
 const manifest = JSON.parse(manifestText);
@@ -105,7 +104,7 @@ test('release version and installed shell cover local assets and transitive modu
     [base, manifest.start_url],
     ...manifest.icons.map(icon => [base, icon.src]),
     ...artPaths.map(path => [base, `./${path}${versionQuery}`]),
-    ...[html, privacyPage, grownUpsPage].flatMap(page => Array.from(
+    ...[html, privacyPage].flatMap(page => Array.from(
       page.matchAll(/\b(?:src|href)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/g),
       ([, doubleQuoted, singleQuoted, unquoted]) => [base, doubleQuoted ?? singleQuoted ?? unquoted],
     )),
@@ -217,13 +216,13 @@ test('native bundle uses the same page and styles as the web app', () => {
   assert.equal(nativeApp, app);
 });
 
-test('the game opens the web-only grown-up check separately and bundles local privacy', async () => {
-  assert.doesNotMatch(html, /https:\/\/ko-fi\.com/);
-  assert.match(html, /class="web-only" href="\.\/grown-ups\.html" target="_blank" rel="noopener noreferrer"/);
-  assert.match(grownUpsPage, /id="tip-unlocked" hidden>[\s\S]*?href="https:\/\/ko-fi\.com\/itshaysus" target="_blank" rel="noopener noreferrer"/);
+test('the website and PWA open Ko-fi directly and the native game bundles local privacy', () => {
+  const tipLink = 'href="https://ko-fi.com/itshaysus" target="_blank" rel="noopener noreferrer">Buy me a Ko-fi</a>';
+  assert.ok(html.includes(`<a ${tipLink}`));
+  assert.ok(html.includes(`<a class="web-only" ${tipLink}`));
+  assert.doesNotMatch(html, /grown-ups\.html/);
   assert.match(nativePrivacy, /<h1>Privacy notice<\/h1>/);
   assert.doesNotMatch(nativePrivacy, /(?:href|src)="https?:/);
-  await assert.rejects(read('ios/BooBaba/WebApp/grown-ups.html'), { code: 'ENOENT' });
 });
 
 test('native bundle includes the same rebuilt game art and audio as the web app', async () => {

@@ -1,8 +1,8 @@
-import { animals, createAlbum } from './album.js?v=1.3.3';
-import { createJigsaw } from './jigsaw-view.js?v=1.3.3';
-import { createSound } from './sound.js?v=1.3.3';
-import { drawInfiniteTrack } from './track.js?v=1.3.3';
-import { createTrainWash } from './wash.js?v=1.3.3';
+import { animals, createAlbum } from './album.js?v=1.3.4';
+import { createJigsaw } from './jigsaw-view.js?v=1.3.4';
+import { createSound } from './sound.js?v=1.3.4';
+import { drawInfiniteTrack } from './track.js?v=1.3.4';
+import { createTrainWash } from './wash.js?v=1.3.4';
 
 const assetVersion = new URL(import.meta.url).search;
 
@@ -20,8 +20,19 @@ function createAnimalPortrait(name) {
 }
 
 (() => {
-  if (!document.documentElement.classList.contains('installed')) return;
-  if (!window.__BOOBABA_NATIVE__) document.documentElement.classList.add('web-app');
+  const root = document.documentElement;
+  if (!root.classList.contains('installed')) return;
+  if (!window.__BOOBABA_NATIVE__) {
+    root.classList.add('web-app');
+    const swipeEdge = 20;
+    root.style.setProperty('--swipe-edge', `${swipeEdge}px`);
+    // Safari can turn a touch at either viewport edge into history navigation.
+    document.addEventListener('touchstart', event => {
+      if (!event.cancelable || event.touches.length !== 1) return;
+      const { clientX } = event.touches[0];
+      if (clientX < swipeEdge || clientX > window.innerWidth - swipeEdge) event.preventDefault();
+    }, { capture: true, passive: false });
+  }
 
   const app = document.querySelector('.app');
   const minimumWidth = 640;
