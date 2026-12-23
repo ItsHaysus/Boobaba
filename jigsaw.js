@@ -5,10 +5,10 @@ export const sceneNames = {
 };
 
 export const difficulties = {
-  6: { columns: 3, rows: 2, showGuide: true },
-  12: { columns: 4, rows: 3, showGuide: true },
-  24: { columns: 6, rows: 4, showGuide: false },
-  48: { columns: 8, rows: 6, showGuide: false },
+  6: { columns: 3, rows: 2, trayColumns: 2, showGuide: true },
+  12: { columns: 4, rows: 3, trayColumns: 3, showGuide: true },
+  24: { columns: 6, rows: 4, trayColumns: 4, showGuide: false },
+  48: { columns: 8, rows: 6, trayColumns: 6, showGuide: false },
 };
 
 export function createPuzzle(count, random = Math.random) {

@@ -233,7 +233,7 @@ test('native bundle includes the same rebuilt game art and audio as the web app'
   const required = new Set(Array.from(validationList.matchAll(/"([^"]+)"/g), match => match[1]));
   for (const path of [...artPaths, ...audioPaths, 'wash.js']) assert.ok(required.has(path), path);
   await Promise.all(Array.from(required, path => readFile(new URL(`ios/BooBaba/WebApp/${path}`, root))));
-  for (const path of [...artPaths, ...audioPaths, 'album.js', 'jigsaw-view.js', 'sound.js', 'wash.js']) {
+  for (const path of [...artPaths, ...audioPaths, 'album.js', 'jigsaw.js', 'jigsaw-view.js', 'sound.js', 'wash.js']) {
     const [web, native] = await Promise.all([
       readFile(new URL(path, root)),
       readFile(new URL(`ios/BooBaba/WebApp/${path}`, root)),
