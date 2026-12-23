@@ -75,6 +75,12 @@ function mockWebAudio(t) {
       return Promise.resolve();
     }
 
+    close() {
+      assert.notEqual(this.state, 'closed');
+      this.state = 'closed';
+      return Promise.resolve();
+    }
+
     decodeAudioData(data) {
       return Promise.resolve({ byteLength: data.byteLength });
     }
@@ -163,6 +169,61 @@ test('the engine loops on one Web Audio source and resumes after interruption', 
   sound.stopAll();
   await playback;
   assert.equal(engine.stopped, true);
+});
+
+test('returning to the PWA rebuilds a stale running context and reuses the decoded clips', async t => {
+  const { contexts, requests } = mockWebAudio(t);
+  const sound = createSound();
+  const playback = sound.play('train', 'engine');
+  await new Promise(resolve => setImmediate(resolve));
+  const [previousContext] = contexts;
+  const [previousEngine] = previousContext.sources;
+  assert.equal(previousContext.state, 'running');
+
+  sound.pause();
+  sound.pause();
+  await playback;
+  assert.equal(previousEngine.stopped, true);
+  assert.equal(previousContext.state, 'closed');
+  assert.equal(contexts.length, 1);
+
+  sound.loopEngine();
+  await new Promise(resolve => setImmediate(resolve));
+  const [, currentContext] = contexts;
+  const [engine] = currentContext.sources;
+  assert.equal(engine.started, true);
+  assert.equal(engine.loop, true);
+  assert.equal(engine.buffer, previousEngine.buffer);
+  assert.equal(requests.filter(url => url.includes('train.mp3')).length, 1);
+
+  const whistle = sound.play('whistle', 'whistle');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(currentContext.sources[1].started, true);
+  sound.stopAll();
+  await whistle;
+  assert.equal(engine.stopped, true);
+  assert.equal(currentContext.state, 'running');
+});
+
+test('a tap can start the engine if foreground playback is waiting for permission', async t => {
+  const { contexts } = mockWebAudio(t);
+  const sound = createSound();
+  const [context] = contexts;
+  const resume = context.resume.bind(context);
+  let finishFirstResume;
+  context.resume = () => new Promise(resolve => { finishFirstResume = resolve; });
+
+  sound.loopEngine();
+  context.resume = resume;
+  sound.loopEngine();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(context.sources.length, 1);
+  assert.equal(context.sources[0].started, true);
+
+  finishFirstResume();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(context.sources.length, 1);
+  sound.stopAll();
 });
 
 test('a greeting settles when it finishes, is muted, or cannot play', async t => {
