@@ -254,11 +254,16 @@ test('home, ride, wash, and station use the illustrated scenery', () => {
   }
 });
 
-test('ride flowers render above the rails but below the train', () => {
-  assert.match(styles, /\.scene::after\s*\{[^}]*ride-foreground\.svg[^}]*\}/);
+test('ride flowers use a self-contained mask above the rails and below the train', async () => {
+  const foreground = styles.match(/\.scene::after\s*\{([^}]*)\}/)?.[1];
+  assert.ok(foreground?.includes(`ride-foreground.svg${versionQuery}`));
+  assert.match(foreground, /background:\s*inherit;/);
+  assert.match(foreground, /mask:\s*var\(--flower-mask\) center \/ cover no-repeat;/);
+  assert.match(foreground, /z-index:\s*3;/);
+  assert.doesNotMatch(await read('art/scenery/ride-foreground.svg'), /<image\b/);
   assert.match(styles, /\.scene\.wash-mode::after\s*\{\s*display:\s*none;/);
   assert.match(styles, /\.track\s*\{[^}]*z-index:\s*2;/);
-  assert.match(styles, /\.train-button\s*\{[^}]*z-index:\s*3;/);
+  assert.match(styles, /\.train-button\s*\{[^}]*z-index:\s*4;/);
 });
 
 test('animal houses arrive sooner without waiting on the far edge of the scene', () => {
