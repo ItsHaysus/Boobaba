@@ -193,6 +193,15 @@ test('PWA name and install icons reference the new branded assets', async () => 
   }
 });
 
+test('PWA playback survives transient focus loss and pauses for real interruptions', () => {
+  assert.match(app, /window\.addEventListener\('blur',[\s\S]*?pauseGame\(false\);/);
+  assert.match(app, /document\.addEventListener\('visibilitychange',[\s\S]*?if \(appFocused\) resumeGame\(\);\s*else pauseGame\(\);/);
+  assert.match(app, /window\.addEventListener\('pagehide',[\s\S]*?pauseGame\(\);/);
+  assert.match(app, /audioSession\?\.addEventListener\('statechange',[\s\S]*?if \(interrupted\) pauseGame\(\);\s*else resumeGame\(\);/);
+  assert.match(app, /window\.addEventListener\('focus',[\s\S]*?resumeGame\(\);/);
+  assert.equal(nativeApp, app, 'The iOS bundled PWA must use the same playback lifecycle');
+});
+
 test("native scheme responses allow the installed app's JavaScript modules to load", () => {
   assert.match(nativeWebView, /HTTPURLResponse\([\s\S]*?"Access-Control-Allow-Origin": "\*"/);
 });
