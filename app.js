@@ -1,8 +1,8 @@
-import { animals, createAlbum } from './album.js?v=1.3.6';
-import { createJigsaw } from './jigsaw-view.js?v=1.3.6';
-import { createSound } from './sound.js?v=1.3.6';
-import { drawInfiniteTrack } from './track.js?v=1.3.6';
-import { createTrainWash } from './wash.js?v=1.3.6';
+import { animals, createAlbum } from './album.js?v=1.3.7';
+import { createJigsaw } from './jigsaw-view.js?v=1.3.7';
+import { createSound } from './sound.js?v=1.3.7';
+import { drawInfiniteTrack } from './track.js?v=1.3.7';
+import { createTrainWash } from './wash.js?v=1.3.7';
 
 const assetVersion = new URL(import.meta.url).search;
 
@@ -261,13 +261,13 @@ function createAnimalPortrait(name) {
     recoverEngine();
   }
 
-  function pauseGame() {
+  function pauseGame(stopAudio = true) {
     scene.classList.add('motion-paused');
     wash.stopGesture();
     window.cancelAnimationFrame(rideFrame);
     rideFrame = undefined;
     cancelWhistleTimer();
-    audio.pause();
+    if (stopAudio) audio.pause();
   }
 
   function advanceGame(now) {
@@ -496,7 +496,9 @@ function createAnimalPortrait(name) {
   });
   window.addEventListener('blur', () => {
     appFocused = false;
-    pauseGame();
+    // A transient focus change can happen while the page is still visible.
+    // Let active playback continue; visibility and audio interruptions still stop it.
+    pauseGame(false);
   });
   window.addEventListener('pagehide', () => {
     appFocused = false;
