@@ -42,7 +42,6 @@
 
       <div class="bb-nav">
         <button class="bb-round cursor-interaction" type="button" data-action="back" aria-label="Back to games" aria-expanded="false">←</button>
-        <button class="bb-round bb-sound" type="button" disabled data-action="sound" aria-label="Sounds" aria-pressed="true">🔊</button>
       </div>
 
       <div class="bb-dock" data-scene="ride">
@@ -275,9 +274,6 @@
     left: calc(var(--bb-gutter) + 1cqw);
     right: var(--bb-gutter);
   }
-  #boobaba-layout-preview .bb-screen[data-layout="current"] .bb-sound {
-    transform: translateY(calc(-1 * clamp(30px, 8cqw, 58px)));
-  }
   #boobaba-layout-preview :is(.bb-round, .bb-control, .bb-animal, .bb-piece, .bb-slot) {
     display: inline-flex;
     align-items: center;
@@ -294,7 +290,6 @@
     min-height: var(--bb-control);
     box-shadow: 0 .35cqw 0 var(--bb-line), 0 .5cqw .8cqw var(--bb-depth);
   }
-  #boobaba-layout-preview .bb-sound:disabled { opacity: .48; cursor: default; }
   #boobaba-layout-preview .bb-round { width: var(--bb-control); font-size: clamp(14px, 3.1cqw, 25px); line-height: 1; }
   #boobaba-layout-preview .bb-control { gap: .55em; padding-inline: clamp(6px, 1.6cqw, 15px); white-space: nowrap; }
   #boobaba-layout-preview .bb-primary { color: var(--bb-green-ink); background: var(--bb-green); min-width: 12cqw; }
@@ -479,7 +474,6 @@
     screen.append(template.content.cloneNode(true));
     const game = screen.querySelector('.bb-game');
     const back = game.querySelector('[data-action="back"]');
-    const sound = game.querySelector('[data-action="sound"]');
     const go = game.querySelector('[data-action="go"]');
     const whistle = game.querySelector('[data-action="whistle"]');
     const guide = game.querySelector('[data-action="guide"]');
@@ -506,7 +500,6 @@
     let tool = 'soap';
     let chosenPiece;
     let ride = 'match';
-    let muted = false;
     let guideVisible = true;
 
     function setMenu(open) {
@@ -588,11 +581,6 @@
     }
 
     back.addEventListener('click', () => setMenu(menu.hidden));
-    sound.addEventListener('click', () => {
-      muted = !muted;
-      sound.textContent = muted ? '🔇' : '🔊';
-      sound.setAttribute('aria-pressed', String(!muted));
-    });
     go.addEventListener('click', () => {
       ride = ride === 'moving' ? 'stopped' : 'moving';
       drawRide();

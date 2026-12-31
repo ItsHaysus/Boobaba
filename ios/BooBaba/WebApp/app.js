@@ -1,8 +1,8 @@
-import { animals, createAlbum } from './album.js?v=1.3.8';
-import { createJigsaw } from './jigsaw-view.js?v=1.3.8';
-import { createSound } from './sound.js?v=1.3.8';
-import { drawInfiniteTrack, trackCenter } from './track.js?v=1.3.8';
-import { createTrainWash } from './wash.js?v=1.3.8';
+import { animals, createAlbum } from './album.js?v=1.3.9';
+import { createJigsaw } from './jigsaw-view.js?v=1.3.9';
+import { createSound } from './sound.js?v=1.3.9';
+import { drawInfiniteTrack, trackCenter } from './track.js?v=1.3.9';
+import { createTrainWash } from './wash.js?v=1.3.9';
 
 const assetVersion = new URL(import.meta.url).search;
 
@@ -65,8 +65,6 @@ function createAnimalPortrait(name) {
   const goLabel = document.querySelector('#go-label');
   const gameTitle = document.querySelector('#game-title');
   const gameMessage = document.querySelector('#game-message');
-  const soundToggle = document.querySelector('#sound-toggle');
-  const soundIcon = document.querySelector('#sound-icon');
   const stationAnimal = document.querySelector('#station-animal');
   const stationSign = document.querySelector('#station-sign');
   const stationGreeting = document.querySelector('#station-greeting');
@@ -97,10 +95,9 @@ function createAnimalPortrait(name) {
   let audioInterrupted = audioSession?.state === 'interrupted';
   let mode = 'go';
   let activity = 'idle';
-  let soundsOn = true;
   const wash = createTrainWash(scene, washControls, {
     sideways: portrait,
-    onSound: clip => { if (soundsOn) audio.play(clip, 'feedback'); },
+    onSound: clip => { audio.play(clip, 'feedback'); },
     onComplete: album.awardCompletion,
   });
   let stationFriend = animals[0];
@@ -173,7 +170,7 @@ function createAnimalPortrait(name) {
   }
 
   function canScheduleWhistle() {
-    return mode === 'go' && activity !== 'greeting' && !gameScreen.hidden && soundsOn && appIsActive();
+    return mode === 'go' && activity !== 'greeting' && !gameScreen.hidden && appIsActive();
   }
 
   function cancelWhistleTimer() {
@@ -191,7 +188,7 @@ function createAnimalPortrait(name) {
   }
 
   function playWhistle() {
-    if (soundsOn) audio.play('whistle', 'whistle');
+    audio.play('whistle', 'whistle');
     scene.classList.remove('whistling');
     void scene.offsetWidth;
     scene.classList.add('whistling');
@@ -233,7 +230,7 @@ function createAnimalPortrait(name) {
   }
 
   function recoverEngine() {
-    if (activity === 'ride' && soundsOn && !reducedMotion.matches && appIsActive()) {
+    if (activity === 'ride' && !reducedMotion.matches && appIsActive()) {
       audio.loopEngine();
     }
   }
@@ -280,7 +277,7 @@ function createAnimalPortrait(name) {
       if (worldDistance >= stationDistance) {
         setActivity('match');
         showAnimalMatch();
-        if (soundsOn) audio.play('arrival', 'feedback');
+        audio.play('arrival', 'feedback');
       }
     }
   }
@@ -322,7 +319,7 @@ function createAnimalPortrait(name) {
     }
     setActivity('ride');
     gameMessage.textContent = 'All aboard!';
-    if (soundsOn && appIsActive()) audio.play('all-aboard', 'voice');
+    if (appIsActive()) audio.play('all-aboard', 'voice');
     resumeGame();
   }
 
@@ -330,7 +327,7 @@ function createAnimalPortrait(name) {
     if (activity === 'ride') {
       stopRide();
     } else {
-      if (soundsOn) audio.play('tap', 'feedback');
+      audio.play('tap', 'feedback');
       beginRide();
     }
   }
@@ -405,7 +402,7 @@ function createAnimalPortrait(name) {
       button.append(createAnimalPortrait(animal.name), animal.name);
       button.addEventListener('click', () => {
         albumGreeting.textContent = animal.greeting;
-        if (soundsOn) audio.play(animal.name.toLowerCase(), 'voice');
+        audio.play(animal.name.toLowerCase(), 'voice');
       });
       return button;
     }));
@@ -424,7 +421,7 @@ function createAnimalPortrait(name) {
   welcomeTrain.addEventListener('click', () => {
     resetWelcomeAnimation();
     welcomeAnimationFrame = requestAnimationFrame(() => welcomeTrain.classList.add('animating'));
-    if (soundsOn) audio.play('whistle', 'whistle');
+    audio.play('whistle', 'whistle');
   });
   welcomeTrain.addEventListener('contextmenu', event => event.preventDefault());
   welcomeTrain.addEventListener('dragstart', event => event.preventDefault());
@@ -455,28 +452,12 @@ function createAnimalPortrait(name) {
       stationGreeting.hidden = false;
       gameMessage.textContent = `${stationFriend.name} says hello!`;
       setActivity('greeting');
-      const round = { elapsed: 0, finished: !soundsOn };
+      const round = { elapsed: 0, finished: false };
       greeting = round;
-      if (soundsOn) {
-        audio.play(stationFriend.name.toLowerCase(), 'voice').then(() => { round.finished = true; });
-      }
+      audio.play(stationFriend.name.toLowerCase(), 'voice').then(() => { round.finished = true; });
       resumeGame();
       goButton.focus();
     });
-  });
-  soundToggle.addEventListener('click', () => {
-    soundsOn = !soundsOn;
-    soundToggle.setAttribute('aria-pressed', String(soundsOn));
-    soundToggle.setAttribute('aria-label', soundsOn ? 'Turn sounds off' : 'Turn sounds on');
-    soundIcon.textContent = soundsOn ? '🔊' : '🔇';
-    if (soundsOn) {
-      if (activity === 'ride') recoverEngine();
-      else audio.play('tap', 'feedback');
-      scheduleWhistle();
-    } else {
-      cancelWhistleTimer();
-      audio.stopAll();
-    }
   });
   document.addEventListener('visibilitychange', () => {
     appFocused = !document.hidden;
