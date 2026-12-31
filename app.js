@@ -1,8 +1,8 @@
-import { animals, createAlbum } from './album.js?v=1.3.7';
-import { createJigsaw } from './jigsaw-view.js?v=1.3.7';
-import { createSound } from './sound.js?v=1.3.7';
-import { drawInfiniteTrack } from './track.js?v=1.3.7';
-import { createTrainWash } from './wash.js?v=1.3.7';
+import { animals, createAlbum } from './album.js?v=1.3.8';
+import { createJigsaw } from './jigsaw-view.js?v=1.3.8';
+import { createSound } from './sound.js?v=1.3.8';
+import { drawInfiniteTrack, trackCenter } from './track.js?v=1.3.8';
+import { createTrainWash } from './wash.js?v=1.3.8';
 
 const assetVersion = new URL(import.meta.url).search;
 
@@ -114,17 +114,6 @@ function createAnimalPortrait(name) {
   let departingHouse;
   let whistleTimer;
 
-  function positionTrain() {
-    if (mode === 'go') {
-      train.style.left = `${scene.clientWidth * 0.22}px`;
-      train.style.top = `${scene.clientHeight - 50}px`;
-      train.style.setProperty('--train-angle', '0rad');
-      return;
-    }
-    train.style.removeProperty('left');
-    train.style.removeProperty('top');
-  }
-
   function positionStation() {
     if (mode !== 'go' || stationDistance === undefined) return;
     const trainX = scene.clientWidth * 0.22;
@@ -220,8 +209,8 @@ function createAnimalPortrait(name) {
       trackContext.setTransform(scale, 0, 0, scale, 0, 0);
       renderTrack(width, height);
     }
-    positionTrain();
     if (mode === 'go') {
+      scene.style.setProperty('--track-center', `${trackCenter(height)}px`);
       stationStopOffset = train.offsetWidth / 2 + 8;
       if (stationDistance === undefined) prepareNextHouse();
       else positionStation();

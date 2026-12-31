@@ -246,6 +246,33 @@ test('a greeting settles when it finishes, is muted, or cannot play', async t =>
   assert.equal(instances.length, 1);
 });
 
+test('the native train loop stops for stations, pauses and screen changes', t => {
+  const instances = mockAudio(t);
+  const commands = [];
+  const gameAudio = { postMessage: command => commands.push(command) };
+  globalThis.__BOOBABA_NATIVE__ = true;
+  globalThis.webkit = { messageHandlers: { gameAudio } };
+  t.after(() => {
+    delete globalThis.__BOOBABA_NATIVE__;
+    delete globalThis.webkit;
+  });
+
+  const sound = createSound();
+  sound.loopEngine();
+  sound.stop('engine');
+  sound.loopEngine();
+  sound.pause();
+  sound.loopEngine();
+  sound.stopAll();
+  const train = { action: 'play', name: 'train', channel: 'engine' };
+  assert.deepEqual(commands, [
+    train, { action: 'stop', channel: 'engine' },
+    train, { action: 'stopAll' },
+    train, { action: 'stopAll' },
+  ]);
+  assert.equal(instances.length, 0);
+});
+
 test('the native app uses bundled media playback instead of fetching audio', async t => {
   const instances = mockAudio(t);
   const { contexts, requests } = mockWebAudio(t);

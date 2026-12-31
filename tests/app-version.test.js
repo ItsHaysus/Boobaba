@@ -37,7 +37,6 @@ const artPaths = [
   'art/train/body.webp',
   'art/train/wheel.webp',
   ...['home', 'ride', 'wash', 'station'].map(scene => `art/scenery/${scene}.webp`),
-  'art/scenery/ride-foreground.svg',
   ...['bubbles', 'sponge', 'rinse', 'jigsaw'].map(tool => `art/tools/${tool}.webp`),
   ...animals.map(animal => `art/animals/${animal.name.toLowerCase()}.webp`),
   ...Object.keys(sceneNames).map(scene => `art/jigsaws/${scene}.webp`),
@@ -242,7 +241,7 @@ test('native bundle includes the same rebuilt game art and audio as the web app'
   const required = new Set(Array.from(validationList.matchAll(/"([^"]+)"/g), match => match[1]));
   for (const path of [...artPaths, ...audioPaths, 'wash.js']) assert.ok(required.has(path), path);
   await Promise.all(Array.from(required, path => readFile(new URL(`ios/BooBaba/WebApp/${path}`, root))));
-  for (const path of [...artPaths, ...audioPaths, 'album.js', 'jigsaw.js', 'jigsaw-view.js', 'sound.js', 'wash.js']) {
+  for (const path of [...artPaths, ...audioPaths, 'album.js', 'jigsaw.js', 'jigsaw-view.js', 'sound.js', 'track.js', 'wash.js']) {
     const [web, native] = await Promise.all([
       readFile(new URL(path, root)),
       readFile(new URL(`ios/BooBaba/WebApp/${path}`, root)),
@@ -263,16 +262,10 @@ test('home, ride, wash, and station use the illustrated scenery', () => {
   }
 });
 
-test('ride flowers use a self-contained mask above the rails and below the train', async () => {
-  const foreground = styles.match(/\.scene::after\s*\{([^}]*)\}/)?.[1];
-  assert.ok(foreground?.includes(`ride-foreground.svg${versionQuery}`));
-  assert.match(foreground, /background:\s*inherit;/);
-  assert.match(foreground, /mask:\s*var\(--flower-mask\) center \/ cover no-repeat;/);
-  assert.match(foreground, /z-index:\s*3;/);
-  assert.doesNotMatch(await read('art/scenery/ride-foreground.svg'), /<image\b/);
-  assert.match(styles, /\.scene\.wash-mode::after\s*\{\s*display:\s*none;/);
-  assert.match(styles, /\.track\s*\{[^}]*z-index:\s*2;/);
-  assert.match(styles, /\.train-button\s*\{[^}]*z-index:\s*4;/);
+test('the Ride train and station move with the track height', () => {
+  assert.match(app, /scene\.style\.setProperty\('--track-center', `\$\{trackCenter\(height\)\}px`\)/);
+  assert.match(styles, /\.train-button\s*\{[^}]*top:\s*calc\(var\(--track-center\)\s*\+\s*7px\)/);
+  assert.match(styles, /\.station\s*\{[^}]*bottom:\s*calc\(100%\s*-\s*var\(--track-center\)\s*\+\s*19px\)/);
 });
 
 test('animal houses arrive sooner without waiting on the far edge of the scene', () => {

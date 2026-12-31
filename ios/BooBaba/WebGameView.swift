@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import WebKit
 
@@ -75,17 +76,98 @@ private struct GameLoadingView: View {
     }
 }
 
+// Keep the train and overlapping effects in one audio session. Looping a web
+// media element can leave a gap when WebKit seeks back to the beginning.
+@MainActor
+private final class GameAudio: NSObject, WKScriptMessageHandlerWithReply, AVAudioPlayerDelegate {
+    private struct Playback {
+        let player: AVAudioPlayer
+        let complete: (Any?, String?) -> Void
+    }
+
+    private let directory: URL
+    private var channels: [String: Playback] = [:]
+
+    init(directory: URL) {
+        self.directory = directory
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard message.frameInfo.isMainFrame, let request = message.body as? [String: String],
+              let action = request["action"] else {
+            replyHandler(nil, "Invalid audio request")
+            return
+        }
+        if action == "stopAll" {
+            stopAll()
+            replyHandler(nil, nil)
+            return
+        }
+        guard let channel = request["channel"], ["engine", "voice", "feedback", "whistle", "tap"].contains(channel) else {
+            replyHandler(nil, "Unknown audio channel")
+            return
+        }
+        if action == "stop" {
+            stop(channel)
+            replyHandler(nil, nil)
+            return
+        }
+        guard action == "play", let name = request["name"], !name.isEmpty,
+              name.allSatisfy({ $0.isLetter || $0 == "-" }) else {
+            replyHandler(nil, "Invalid audio clip")
+            return
+        }
+        // A second tap can arrive while the same effect is still playing.
+        if ["engine", "whistle", "tap"].contains(channel), channels[channel]?.player.isPlaying == true {
+            replyHandler(nil, nil)
+            return
+        }
+
+        stop(channel)
+        do {
+            let url = directory.appendingPathComponent(name).appendingPathExtension("mp3")
+            let player = try AVAudioPlayer(contentsOf: url)
+            player.delegate = self
+            player.numberOfLoops = channel == "engine" ? -1 : 0
+            guard player.play() else {
+                replyHandler(nil, "Unable to start \(name)")
+                return
+            }
+            channels[channel] = Playback(player: player, complete: replyHandler)
+        } catch {
+            replyHandler(nil, error.localizedDescription)
+        }
+    }
+
+    private func stop(_ channel: String) {
+        guard let playback = channels.removeValue(forKey: channel) else { return }
+        playback.player.stop()
+        playback.complete(nil, nil)
+    }
+
+    func stopAll() {
+        for channel in Array(channels.keys) { stop(channel) }
+    }
+
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        guard let channel = channels.first(where: { $0.value.player === player })?.key else { return }
+        channels.removeValue(forKey: channel)?.complete(nil, flag ? nil : "Audio playback failed")
+    }
+}
+
 private struct GameWebView: UIViewRepresentable {
     let gameDirectory: URL
 
     @Binding var loadState: GameLoadState
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(loadState: $loadState)
+        Coordinator(loadState: $loadState, audio: GameAudio(directory: gameDirectory.appendingPathComponent("audio")))
     }
 
     func makeUIView(context: Context) -> WKWebView {
         let contentController = WKUserContentController()
+        contentController.addScriptMessageHandler(context.coordinator.audio, contentWorld: .page, name: "gameAudio")
         contentController.addUserScript(WKUserScript(
             source: "window.__BOOBABA_NATIVE__ = true;",
             injectionTime: .atDocumentStart,
@@ -121,18 +203,23 @@ private struct GameWebView: UIViewRepresentable {
     }
 
     static func dismantleUIView(_ webView: WKWebView, coordinator: Coordinator) {
+        coordinator.audio.stopAll()
+        webView.configuration.userContentController.removeScriptMessageHandler(forName: "gameAudio", contentWorld: .page)
         webView.navigationDelegate = nil
         webView.stopLoading()
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate {
         var loadState: Binding<GameLoadState>
+        let audio: GameAudio
 
-        init(loadState: Binding<GameLoadState>) {
+        init(loadState: Binding<GameLoadState>, audio: GameAudio) {
             self.loadState = loadState
+            self.audio = audio
         }
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+            audio.stopAll()
             loadState.wrappedValue = .loading
         }
 
@@ -150,6 +237,7 @@ private struct GameWebView: UIViewRepresentable {
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            audio.stopAll()
             NSLog("Boo-baba web content process terminated.")
             loadState.wrappedValue = .failed
         }

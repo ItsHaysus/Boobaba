@@ -42,7 +42,7 @@
 
       <div class="bb-nav">
         <button class="bb-round cursor-interaction" type="button" data-action="back" aria-label="Back to games" aria-expanded="false">←</button>
-        <button class="bb-round bb-sound cursor-interaction" type="button" data-action="sound" aria-label="Sounds" aria-pressed="true">🔊</button>
+        <button class="bb-round bb-sound" type="button" disabled data-action="sound" aria-label="Sounds" aria-pressed="true">🔊</button>
       </div>
 
       <div class="bb-dock" data-scene="ride">
@@ -294,6 +294,7 @@
     min-height: var(--bb-control);
     box-shadow: 0 .35cqw 0 var(--bb-line), 0 .5cqw .8cqw var(--bb-depth);
   }
+  #boobaba-layout-preview .bb-sound:disabled { opacity: .48; cursor: default; }
   #boobaba-layout-preview .bb-round { width: var(--bb-control); font-size: clamp(14px, 3.1cqw, 25px); line-height: 1; }
   #boobaba-layout-preview .bb-control { gap: .55em; padding-inline: clamp(6px, 1.6cqw, 15px); white-space: nowrap; }
   #boobaba-layout-preview .bb-primary { color: var(--bb-green-ink); background: var(--bb-green); min-width: 12cqw; }

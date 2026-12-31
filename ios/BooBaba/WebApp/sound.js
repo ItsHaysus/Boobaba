@@ -7,7 +7,10 @@ function requestPlaybackAudioSession() {
 }
 
 export function createSound() {
-  if (globalThis.__BOOBABA_NATIVE__) return createMediaSound();
+  if (globalThis.__BOOBABA_NATIVE__) {
+    const handler = globalThis.webkit?.messageHandlers?.gameAudio;
+    return handler ? createNativeSound(handler) : createMediaSound();
+  }
 
   const AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext;
   if (!AudioContext) return createMediaSound();
@@ -124,6 +127,22 @@ export function createSound() {
   }
 
   return { play, loopEngine, stop, stopAll, pause };
+}
+
+function createNativeSound(handler) {
+  async function send(request) {
+    try {
+      await handler.postMessage(request);
+    } catch (error) {
+      console.error('Unable to play bundled game audio.', error);
+    }
+  }
+
+  const play = (name, channel) => send({ action: 'play', name, channel: name === 'tap' ? 'tap' : channel });
+  const stop = channel => send({ action: 'stop', channel });
+  const stopAll = () => send({ action: 'stopAll' });
+  const loopEngine = () => play('train', 'engine');
+  return { play, loopEngine, stop, stopAll, pause: stopAll };
 }
 
 function createMediaSound() {
