@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'boobaba-';
-const VERSION = '1.3.7';
+const VERSION = '1.3.8';
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const ANIMALS = ['bear', 'rabbit', 'fox', 'panda', 'frog', 'cat'];
 const SHELL = [
@@ -19,7 +19,6 @@ const SHELL = [
   `./art/train/wheel.webp?v=${VERSION}`,
   ...['home', 'ride', 'wash', 'station']
     .map(scene => `./art/scenery/${scene}.webp?v=${VERSION}`),
-  `./art/scenery/ride-foreground.svg?v=${VERSION}`,
   ...['bubbles', 'sponge', 'rinse', 'jigsaw']
     .map(tool => `./art/tools/${tool}.webp?v=${VERSION}`),
   ...ANIMALS.map(animal => `./art/animals/${animal}.webp?v=${VERSION}`),

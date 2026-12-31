@@ -91,6 +91,8 @@ button, input { font: inherit; }
   cursor: pointer;
 }
 
+.sound-toggle:disabled { opacity: .48; cursor: default; }
+
 .play-main { flex: 1; display: flex; flex-direction: column; }
 .screen { width: 100%; }
 
@@ -99,7 +101,7 @@ button, input { font: inherit; }
   overflow: hidden;
   border: 1px solid #294b3826;
   border-radius: 26px;
-  background: #a9d9b2 url('./art/scenery/home.webp?v=1.3.7') center 70% / cover no-repeat;
+  background: #a9d9b2 url('./art/scenery/home.webp?v=1.3.8') center 70% / cover no-repeat;
 }
 .welcome-train-button {
   position: absolute;
@@ -203,38 +205,27 @@ h1 { font-size: 2rem; }
 }
 
 .scene {
+  --track-center: calc(100% - 57px);
   position: relative;
   height: clamp(250px, 40vh, 370px);
   min-height: 250px;
   overflow: hidden;
   border-radius: 30px;
-  background: #aadbbc url('./art/scenery/ride.webp?v=1.3.7') center / cover no-repeat;
+  background: #aadbbc url('./art/scenery/ride.webp?v=1.3.8') center / cover no-repeat;
   isolation: isolate;
 }
-.scene::after {
-  --flower-mask: url('./art/scenery/ride-foreground.svg?v=1.3.7');
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  background: inherit;
-  -webkit-mask: var(--flower-mask) center / cover no-repeat;
-  mask: var(--flower-mask) center / cover no-repeat;
-  content: "";
-  pointer-events: none;
-}
-.scene.wash-mode::after { display: none; }
 .station {
   position: absolute;
   z-index: 1;
   right: 10%;
-  bottom: 93px;
+  bottom: calc(100% - var(--track-center) + 19px);
   width: 104px;
   height: 121px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  background: url('./art/scenery/station.webp?v=1.3.7') center bottom / 100% 100% no-repeat;
+  background: url('./art/scenery/station.webp?v=1.3.8') center bottom / 100% 100% no-repeat;
 }
 .station-sign {
   position: absolute;
@@ -304,8 +295,8 @@ h1 { font-size: 2rem; }
   --wheel-revolution: .98s;
   position: absolute;
   z-index: 4;
-  top: calc(100% - 64px);
-  left: 70px;
+  top: calc(var(--track-center) + 7px);
+  left: 22%;
   width: 110px;
   aspect-ratio: 441 / 327;
   display: grid;
@@ -316,7 +307,7 @@ h1 { font-size: 2rem; }
   box-shadow: none;
   line-height: 1;
   cursor: pointer;
-  transform: translate(-50%, -98%) rotate(var(--train-angle, 0rad));
+  transform: translate(-50%, -98%);
   transform-origin: 50% 98%;
 }
 .train-button:disabled { cursor: default; }
@@ -392,7 +383,7 @@ h1 { font-size: 2rem; }
 .scene.wash-mode {
   container-type: size;
   --wash-train-width: min(64%, 490px, 104cqh);
-  background: #a8dece url('./art/scenery/wash.webp?v=1.3.7') center / cover no-repeat;
+  background: #a8dece url('./art/scenery/wash.webp?v=1.3.8') center / cover no-repeat;
 }
 .wash-mode .station,
 .wash-mode .track { display: none; }
@@ -447,7 +438,7 @@ h1 { font-size: 2rem; }
 .wash-spot:is([data-surface="soapy"], [data-surface="scrubbed"], [data-surface="foam"])::after {
   width: 80%;
   aspect-ratio: 1;
-  background: url('./art/tools/bubbles.webp?v=1.3.7') center / contain no-repeat;
+  background: url('./art/tools/bubbles.webp?v=1.3.8') center / contain no-repeat;
   filter: drop-shadow(0 1px 1px #193e6b55);
 }
 .wash-spot[data-surface="soapy"]::after { width: 54%; transform: translate(25%, -26%); }
@@ -498,13 +489,13 @@ h1 { font-size: 2rem; }
 }
 .wash-work[data-tool="soap"] .wash-cursor {
   width: 38px;
-  background: url('./art/tools/bubbles.webp?v=1.3.7') center / contain no-repeat;
+  background: url('./art/tools/bubbles.webp?v=1.3.8') center / contain no-repeat;
 }
 .wash-work[data-tool="scrub"] .wash-cursor {
-  background: url('./art/tools/sponge.webp?v=1.3.7') center / contain no-repeat;
+  background: url('./art/tools/sponge.webp?v=1.3.8') center / contain no-repeat;
 }
 .wash-work[data-tool="rinse"] .wash-cursor {
-  background: url('./art/tools/rinse.webp?v=1.3.7') center / contain no-repeat;
+  background: url('./art/tools/rinse.webp?v=1.3.8') center / contain no-repeat;
 }
 :is(.wash-work[data-tool="dry"] .wash-cursor, .wash-cloth) {
   aspect-ratio: 4 / 3;
@@ -752,7 +743,6 @@ h1 { font-size: 2rem; }
 .installed .scene { height: auto; min-height: 0; border-radius: 22px; container-type: size; }
 .installed .scene:not(.wash-mode) .train-button { width: clamp(140px, min(28cqw, 72cqh), 320px); }
 .installed .station {
-  bottom: 76px;
   width: clamp(104px, min(17cqw, 52cqh), 175px);
   height: auto;
   aspect-ratio: 330 / 289;
@@ -1072,7 +1062,7 @@ h1 { font-size: 2rem; }
   overflow: hidden;
   border: 1px solid #294b383d;
   border-radius: clamp(20px, 3.2vw, 40px);
-  background: #a9d9b2 url('./art/scenery/home.webp?v=1.3.7') center 69% / cover;
+  background: #a9d9b2 url('./art/scenery/home.webp?v=1.3.8') center 69% / cover;
 }
 .hero-train {
   position: absolute;
@@ -1088,10 +1078,10 @@ h1 { font-size: 2rem; }
 .game-preview { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
 .preview-image { display: grid; aspect-ratio: 2 / 1; place-items: center; background-position: center; background-size: cover; }
 .preview-image img { display: block; width: min(37%, 110px); height: auto; object-fit: contain; filter: drop-shadow(0 5px 5px #243a3442); }
-.preview-ride .preview-image { background-color: #cfe9bd; background-image: url('./art/scenery/ride.webp?v=1.3.7'); }
+.preview-ride .preview-image { background-color: #cfe9bd; background-image: url('./art/scenery/ride.webp?v=1.3.8'); }
 .preview-ride .preview-image img { border-radius: 50%; }
-.preview-wash .preview-image { background-color: #d7eafa; background-image: url('./art/scenery/wash.webp?v=1.3.7'); }
-.preview-jigsaw .preview-image { background-color: #dfd9f1; background-image: url('./art/jigsaws/steam.webp?v=1.3.7'); }
+.preview-wash .preview-image { background-color: #d7eafa; background-image: url('./art/scenery/wash.webp?v=1.3.8'); }
+.preview-jigsaw .preview-image { background-color: #dfd9f1; background-image: url('./art/jigsaws/steam.webp?v=1.3.8'); }
 .game-preview h3 { margin: 16px 16px 6px; font-size: 1.25rem; }
 .game-preview p { margin: 0 16px 19px; color: var(--muted); line-height: 1.5; }
 .site-install {
